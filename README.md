@@ -2,7 +2,7 @@
 
 ## Product Vision
 
-FOR the entire FMI community (students, staff, parents, and prospective applicants).
+For the entire FMI community (students, staff, parents, and prospective applicants).
 
 The users WHO need immediate, accurate, and easy-to-access answers to all their questions regarding the Faculty of Mathematics and Informatics.
 
@@ -79,8 +79,8 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 | **Frontend** | React | React | JavaScript | User Interface and Interaction | 
 | **Backend** | SpringBoot/FastAPI | SpringBoot | Java | Auth, History, Query Handling | 
 | **AI/Data** | Crawler, Ingest, RAG Logic, Fine-Tuning | Python | Python | Data acquisition, vectorization, and model preparation | 
-| **Database** | Vector Store | FAISS | N/A | High-speed semantic search index | 
-| **LLM Host** | Inference Engine | Azure T4 TPU | N/A | Large Language Model serving | 
+| **Database** | Vector Store |  |  | High-speed semantic search index | 
+| **LLM Host** | Inference Engine | Azure T4 TPU |  | Large Language Model serving | 
 
 # askFMI
 
