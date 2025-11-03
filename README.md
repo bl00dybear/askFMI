@@ -86,10 +86,10 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 
 | Nume Membru | Arie de Responsabilitate Principală | Detalii/Tehnologii Cheie | 
 | :--- | :--- | :--- | 
-| **Mihail Cosor** | Frontend & Backend Development (Full-Stack) | Implementarea interfeței React și a logicii de bază a API-ului Spring Boot (Autentificare, Istoric Convorbiri, Trimitere Cereri). | 
-| **Andrei Cristian** | Data Ingestion Pipeline (Crawler) | Dezvoltarea scripturilor Python pentru *web crawling* (extragerea datelor brute de pe site-ul FMI). | 
-| **Sebastian Sincari** | AI Core & MLOps | Contribuție la logica RAG, setarea mediului de *hosting* LLM, deployment și monitorizarea modelului LLM (Azure/GCP). | 
-| **Gheorghe Bogdan** | AI Core & MLOps | Fine-tuning-ul modelului Mistral-7B, dezvoltarea logicii RAG (Retrieval-Augmented Generation), vectorizare (FAISS), . |
+| **Mihail Cosor** | Backend Development | Implementing API logic using Spring Boot (Authentication, Conversation History, Sending Queries). | 
+| **Andrei Cristian** | Data Ingestion Pipeline (Crawler) & Frontend | Python developing for the web crawler and creating the user interface using React. | 
+| **Sebastian Sincari** | AI Core & MLOps | Contributing to RAG logic, initializing the workspace for LLM hosting, deployment and LLM monitoring (Azure/GCP). | 
+| **Gheorghe Bogdan** | AI Core & MLOps | Mistral-7B LLM fine-tuning, developing RAG logic (Retrieval-Augmented Generation), managing the vectorial database . |
 
 
 ## C4 Diagrams
