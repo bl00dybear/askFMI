@@ -82,6 +82,16 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 | **Database** | Vector Store                            |                    |            | High-speed semantic search index                       |
 | **LLM Host** | Inference Engine                        | Azure T4 TPU       |            | Large Language Model serving                           |
 
+## Team Description
+
+| Nume Membru | Arie de Responsabilitate Principală | Detalii/Tehnologii Cheie | 
+| :--- | :--- | :--- | 
+| **Mihail Cosor** | Frontend & Backend Development (Full-Stack) | Implementarea interfeței React și a logicii de bază a API-ului Spring Boot (Autentificare, Istoric Convorbiri, Trimitere Cereri). | 
+| **Andrei Cristian** | Data Ingestion Pipeline (Crawler) | Dezvoltarea scripturilor Python pentru *web crawling* (extragerea datelor brute de pe site-ul FMI). | 
+| **Sebastian Sincari** | AI Core & MLOps | Contribuție la logica RAG, setarea mediului de *hosting* LLM, deployment și monitorizarea modelului LLM (Azure/GCP). | 
+| **Gheorghe Bogdan** | AI Core & MLOps | Fine-tuning-ul modelului Mistral-7B, dezvoltarea logicii RAG (Retrieval-Augmented Generation), vectorizare (FAISS), . |
+
+
 ## C4 Diagrams
 
 ### Context Diagram
