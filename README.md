@@ -81,3 +81,23 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 | **AI/Data**  | Crawler, Ingest, RAG Logic, Fine-Tuning | Python             | Python     | Data acquisition, vectorization, and model preparation |
 | **Database** | Vector Store                            |                    |            | High-speed semantic search index                       |
 | **LLM Host** | Inference Engine                        | Azure T4 TPU       |            | Large Language Model serving                           |
+
+## C4 Diagrams
+
+### Context Diagram
+
+---
+
+<img src="./images/context.svg" alt="C4 System Context Diagram for askFMI">
+
+### Container Diagram
+
+---
+
+<img src="./images/container.svg" alt="C4 Container Diagram for askFMI">
+
+### Component Diagram
+
+---
+
+<img src="./images/component.svg" alt="C4 Component Diagram for askFMI API Application">
