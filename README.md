@@ -84,7 +84,7 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 
 ## Team Description
 
-| Nume Membru | Arie de Responsabilitate Principală | Detalii/Tehnologii Cheie | 
+| Name | Responsability Area | Details and Technologies | 
 | :--- | :--- | :--- | 
 | **Mihail Cosor** | Backend Development | Implementing API logic using Spring Boot (Authentication, Conversation History, Sending Queries). | 
 | **Andrei Cristian** | Data Ingestion Pipeline (Crawler) & Frontend | Python developing for the web crawler and creating the user interface using React. | 
