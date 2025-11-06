@@ -21,3 +21,6 @@ git sparse-checkout init --cone
 git sparse-checkout set $FOLDER_LLM
 
 git pull origin $BRANCH_NAME --depth=1
+
+# pip install transformers accelerate peft trl datasets
+

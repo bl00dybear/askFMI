@@ -25,7 +25,7 @@ def main():
         torch_dtype=torch.bfloat16,  
         trust_remote_code=True,
     )
-    model = model.to(device)  # MODIFICAT: Mutăm modelul pe TPU
+    # model = model.to(device)  # MODIFICAT: Mutăm modelul pe TPU
 
     lora_config = LoraConfig(
         r=16,
@@ -56,7 +56,7 @@ def main():
         gradient_accumulation_steps=4,
         gradient_checkpointing=False,
         optim="adamw_torch",
-        logging_steps=10,
+        logging_steps=1,
         save_strategy="epoch",
         learning_rate=2e-4,
         bf16=True,
