@@ -1,1 +1,3 @@
 ft-env
+/ai-core-fastapi/finetuning_pipeline_reference.py
+/ai-core-fastapi/training_data.jsonl

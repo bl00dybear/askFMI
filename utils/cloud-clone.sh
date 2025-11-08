@@ -32,6 +32,7 @@ case "$response" in
         pip install --upgrade pip
         pip install torch~=2.5.0 torch_xla[tpu]~=2.5.0 -f https://storage.googleapis.com/libtpu-releases/index.html
         pip install torch torch_xla[tpu] -f https://storage.googleapis.com/libtpu-releases/index.html
+        pip install transformers
         echo "Testing XLA after installation..."
         python3 -c "import torch_xla.core.xla_model as xm; print(xm.get_xla_supported_devices())"
         ;;
