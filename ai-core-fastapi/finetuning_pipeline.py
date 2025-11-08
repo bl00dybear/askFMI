@@ -160,13 +160,15 @@ def main():
     print("=" * 60)
     
     MODEL_NAME = "mistralai/Mistral-7B-Instruct-v0.1"
-    MAX_LENGTH = 256
-    BATCH_SIZE = 2
-    GRAD_ACCUM = 2
+    MAX_LENGTH = 512
+    BATCH_SIZE = 4
+    GRAD_ACCUM = 4
     LEARNING_RATE = 2e-4
-    NUM_EPOCHS = 1
-    LORA_RANK = 8
-    LORA_ALPHA = 16
+    NUM_EPOCHS = 3
+    LORA_RANK = 16
+    LORA_ALPHA = 32
+    DATASET_FILE = "training_data.jsonl"
+    MAX_SAMPLES = 5000
     
     device = xm.xla_device()
     print(f"\nTPU Device: {device}\n")
@@ -194,13 +196,17 @@ def main():
     
     model = model.to(device)
     
-    print("\nLoading dataset...")
+    print(f"\nLoading dataset from {DATASET_FILE}...")
     
-    sample_texts = [
-        "Hello, how are you?",
-        "What is machine learning?",
-        "Explain neural networks.",
-    ] * 50
+    sample_texts = []
+    with open(DATASET_FILE, "r", encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            if i >= MAX_SAMPLES:
+                break
+            data = json.loads(line)
+            sample_texts.append(data["text"])
+    
+    print(f"Loaded {len(sample_texts)} examples")
     
     dataset = SimpleTextDataset(sample_texts, tokenizer, MAX_LENGTH)
     
