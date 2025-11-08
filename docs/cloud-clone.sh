@@ -1,8 +1,10 @@
+#!/bin/bash
+
 REPO_URL="git@github.com:unibuc-ro/proiect-inginerie-software-rootpwn.git"
-FOLDER_LLM="/ai-core-fastapi"
+FOLDER_LLM="ai-core-fastapi"
 BRANCH_NAME="llm-finetuning" 
 
-ssh-keygen -t ed25519 -C "tpu-vm-key"
+ssh-keygen -t ed25519 -C "tpu-vm-key" -f ~/.ssh/id_ed25519 -N ""
 cat ~/.ssh/id_ed25519.pub
 read -r -p "Am instalat/adăugat cheia SSH în GitHub? Continuați? [y/N]: " response
 case "$response" in
@@ -10,7 +12,7 @@ case "$response" in
     *) echo "Operațiune anulată."; exit 1;;
 esac
 mkdir llm-finetuning
-cd llm-finetung
+cd llm-finetuning
 
 git init
 
@@ -22,5 +24,18 @@ git sparse-checkout set $FOLDER_LLM
 
 git pull origin $BRANCH_NAME --depth=1
 
-# pip install transformers accelerate peft trl datasets
+python3 -c "import torch_xla.core.xla_model as xm; print(xm.get_xla_supported_devices())"
 
+read -r -p "Instalez torch si pachetele necesare? [y/N]: " response
+case "$response" in
+    [yY]|[yY][eE][sS]) 
+        pip install --upgrade pip
+        pip install torch~=2.5.0 torch_xla[tpu]~=2.5.0 -f https://storage.googleapis.com/libtpu-releases/index.html
+        pip install torch torch_xla[tpu] -f https://storage.googleapis.com/libtpu-releases/index.html
+        echo "Testing XLA after installation..."
+        python3 -c "import torch_xla.core.xla_model as xm; print(xm.get_xla_supported_devices())"
+        ;;
+    *) echo "Operațiune anulată."; exit 1;;
+esac
+
+echo "Setup complete!"
