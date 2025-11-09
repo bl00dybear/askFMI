@@ -6,7 +6,7 @@ import torch_xla.distributed.parallel_loader as pl
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from torch.utils.data import Dataset, DataLoader
 import json
-
+import gc
 
 
 class LoRALayer(nn.Module):
@@ -61,7 +61,7 @@ class LoRALayer(nn.Module):
 # Poziție 4: input="FMI"        → predict="?"         vs target="?"         ✓
 
 class TextDataset(Dataset):
-    def __init__(self,texts,tokenizer,max_len):
+    def __init__(self,texts,tokenizer,max_len=512):
         self.tokenizer=tokenizer
         self.max_len=max_len
         self.texts=texts
@@ -228,14 +228,86 @@ def read_text_dataset(text_dataset_path,max_samples):
     print(f"Loaded {len(sample_texts)} examples")
 
 
-def train():
-    pass
+def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3):
+    model.train()
+    
+    for epoch in range(epochs):
+        print(f"\n{'='*60}")
+        print(f"Epoch {epoch + 1}/{epochs}")
+        print(f"{'='*60}")
+        
+        epoch_loss = 0
+        optimizer.zero_grad()
+        
+        total_batches = len(dataloader)
+        
+        for step, batch in enumerate(dataloader):
+            input_ids = batch["input_ids"].to(device)
+            attention_mask = batch["attention_mask"].to(device)
+            labels = batch["labels"].to(device)
+            
+            outputs = model(
+                input_ids=input_ids,
+                attention_mask=attention_mask,
+                labels=labels,
+                use_cache=False
+            )
+            
+            loss = outputs.loss / grad_accum_steps
+            loss.backward()
+            
+            if (step + 1) % grad_accum_steps == 0:
+                xm.optimizer_step(optimizer)
+                optimizer.zero_grad()
+                xla.sync()
+                xm.mark_step()
+            
+            epoch_loss += loss.item() * grad_accum_steps
+            
+            if (step + 1) % 100 == 0:
+                avg_loss = epoch_loss / (step + 1)
+                print(f"Step [{step + 1}/{total_batches}] - Loss: {loss.item() * grad_accum_steps:.4f} - Avg Loss: {avg_loss:.4f}")
+        
+        avg_epoch_loss = epoch_loss / total_batches
+        print(f"\nEpoch {epoch + 1} completed - Average Loss: {avg_epoch_loss:.4f}")
+    
+    return avg_epoch_loss
 
+
+def save_model(lora_layers,tokenizer):
+    lora_state = {name: layer.state_dict() for name, layer in lora_layers.items()}
+    torch.save(lora_state, "lora_weights.pt")
+    tokenizer.save_pretrained("./model_output")
+
+
+def inference(model,tokenizer):
+    model.eval()
+    model = model.cpu()
+    
+    with torch.no_grad():
+        prompt = "What is artificial intelligence?"
+        inputs = tokenizer(prompt, return_tensors="pt")
+        
+        outputs = model.generate(
+            **inputs,
+            max_new_tokens=50,
+            temperature=0.7,
+            do_sample=True,
+            pad_token_id=tokenizer.eos_token_id
+        )
+        
+        generated_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
+        
+        print(f"\nPrompt: {prompt}")
+        print(f"Generated: {generated_text}")
 
 def main():
 
     rank=32
     alpha=64
+    batch_size=4
+    lr=5e-5
+    text_dataset_path="trainig_data.jsonl"
 
 
     if xm.xla_device_hw(xla.xla_device()) != 'TPU':
@@ -259,6 +331,28 @@ def main():
     model,lora_layers=lora_inject(model=model,rank=rank,alpha=alpha)
 
     model=model.to(device)
+
+
+    with open(text_dataset_path, "r", encoding="utf-8") as f:
+        sample_texts = [json.loads(line)["text"] for line in f]
+
+    text_dataset=TextDataset(text=sample_texts,tokenizer=tokenizer)
+    text_dataloader=DataLoader(
+        dataset=text_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=0 #neaparat pe TPU
+    )
+    text_dataloader=pl.MpDeviceLoader(loader=text_dataloader,device=device)
+
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(trainable_params, lr=lr)
+
+    train(model=model,dataloader=text_dataloader,optimizer=optimizer,device=device,epochs=2)
+
+    save_model(lora_layers=lora_layers,tokenizer=tokenizer)
+
+    inference(model,tokenizer)
 
 
 
