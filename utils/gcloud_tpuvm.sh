@@ -5,7 +5,10 @@ gcloud alpha compute tpus tpu-vm create tpuvmv6e \
   --accelerator-type=v6e-8 \
   --version=v2-alpha-tpuv6e \
   --project=rag-finetunning \
-  --spot
+  --spot 
+  # --metadata-from-file=startup-script=cloud_clone.sh
+
+sleep 30
 
 gcloud alpha compute tpus tpu-vm ssh tpuvmv6e --zone=europe-west4-a
 
