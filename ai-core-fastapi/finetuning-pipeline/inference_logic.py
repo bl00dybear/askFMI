@@ -1,7 +1,11 @@
 import torch
+import torch_xla.core.xla_model as xm
 
 
 def inference_cpu(model,tokenizer):
+    if not xm.is_master_ordinal():
+        return
+    
     model.eval()
     model = model.cpu()
 

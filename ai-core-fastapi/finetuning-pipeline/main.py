@@ -1,5 +1,7 @@
 import torch
 import torch_xla.core.xla_model as xm
+import torch_xla.distributed.xla_backend  # ADAUGĂ LINIA ASTA
+import torch.distributed as dist  # ADAUGĂ LINIA ASTA
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from torch.utils.data import DataLoader
 import torch_xla.distributed.parallel_loader as pl
@@ -17,6 +19,10 @@ from inference_logic import inference_cpu
 
 
 def main():
+    
+    # ADAUGĂ ACESTE 3 LINII LA ÎNCEPUT
+    if not dist.is_initialized():
+        dist.init_process_group('xla', init_method='xla://')
 
     rank=32
     alpha=32
@@ -138,8 +144,10 @@ def main():
     merge_and_save_full_model(model, lora_layers, tokenizer, output_dir="./merged_model")
     
     
-    print("\n[STATUS] Inference tests\n")
-    inference_cpu(model, tokenizer)
+    if is_master:
+        print("\n[STATUS] Inference tests\n")
+        inference_cpu(model, tokenizer)
+    xm.rendezvous("inference_done")
     
 
 

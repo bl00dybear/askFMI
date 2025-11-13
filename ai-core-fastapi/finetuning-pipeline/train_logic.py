@@ -46,7 +46,6 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
             attention_mask = batch["attention_mask"].to(device)
             labels = batch["labels"].to(device)
 
-            # skip batch-uri fără ținte antrenabile
             valid_mask = (labels != -100).any(dim=1)
             if not valid_mask.any():
                 xm.mark_step()
@@ -72,7 +71,6 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
 
                 loss.backward()
             except RuntimeError as e:
-                # TPU OOM / RESOURCE_EXHAUSTED → sare peste batch
                 if "RESOURCE_EXHAUSTED" in str(e) or "out of memory" in str(e):
                     if xm.is_master_ordinal():
                         print("[WARN] OOM/RESOURCE_EXHAUSTED on batch; skipping.")
@@ -82,8 +80,6 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                 raise
 
             if step % grad_accum_steps == 0:
-                # total_norm = (∑ ||g_i||_2^2)^(1/2); dacă total_norm > max_grad_norm, înmulțește fiecare g_i cu clip_coef = max_grad_norm / (total_norm + ε);
-                # stabilizează antrenarea, limitează pașii mari ai optimizatorului fără a altera direcția gradientului (un downscaling al gradientilor)
                 torch.nn.utils.clip_grad_norm_(
                     [p for p in model.parameters() if p.requires_grad],
                     max_grad_norm,
@@ -92,18 +88,17 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                 optimizer.zero_grad()
                 xm.mark_step()
 
-            # Media cross-replica pentru logging stabil
             with torch.no_grad():
                 step_loss = float(loss.detach() * grad_accum_steps)
                 epoch_loss_sum += step_loss
                 steps_count += 1
 
-            if step % 100 == 0 and xm.is_master_ordinal():
+            if step % 100 == 0 and is_master:
                 avg_loss = epoch_loss_sum / max(1, steps_count)
-                print(f"Step [{step}/{total_batches}] - Loss: {step_loss.item():.4f} - Avg Loss: {avg_loss:.4f}")
+                print(f"Step [{step}/{total_batches}] - Loss: {step_loss:.4f} - Avg Loss: {avg_loss:.4f}")
 
         avg_epoch_loss = epoch_loss_sum / max(1, steps_count)
-        if xm.is_master_ordinal():
+        if is_master:
             print(f"\nEpoch {epoch + 1} completed - Average Loss: {avg_epoch_loss:.4f}")
 
     return avg_epoch_loss

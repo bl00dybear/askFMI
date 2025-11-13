@@ -11,8 +11,8 @@ class LoRALayer(nn.Module):
         self.scaling=alpha/rank
         self.dtype=dtype
 
-        self.A=nn.Linear(torch.zeros(in_feat,rank,dtype=dtype))
-        self.B=nn.Linear(torch.zeros(rank,out_feat,dtype=dtype))
+        self.A = nn.Linear(in_feat, rank, bias=False)
+        self.B = nn.Linear(rank, out_feat, bias=False)
 
         # W ~ N(0, sqrt(2/n)) - distributia kaiming
         # W ~ U(-bound, bound) unde bound = sqrt(6 / ((1 + a²) * fan_in)) - distributia uniforma kaiming
