@@ -20,14 +20,13 @@ from inference_logic import inference_cpu
 
 def main():
     
-    # ADAUGĂ ACESTE 3 LINII LA ÎNCEPUT
     if not dist.is_initialized():
         dist.init_process_group('xla', init_method='xla://')
 
     rank=32
     alpha=32
     batch_size=1
-    per_core_batch = 1
+    per_core_batch = 4
     lr=1e-4
     max_seq_len = 1024
     grad_accum_steps = 8
@@ -153,4 +152,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import torch_xla.distributed.xla_multiprocessing as xmp
+    xmp.spawn(lambda _: main(), nprocs=8, start_method='spawn')
+
+    # XLA_USE_BF16=1 python main.py
