@@ -6,8 +6,7 @@ import torch_xla.distributed.parallel_loader as pl
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from torch.utils.data import Dataset, DataLoader
 import json
-import gc
-
+import os
 
 class LoRALayer(nn.Module):
     def __init__(self, in_feat,out_feat,rank=8,alpha=16,dtype=torch.bfloat16):
@@ -38,7 +37,7 @@ class LoRALayer(nn.Module):
         lora_out = (tensor @ self.A) @ self.B * self.scaling
         return orig_output+lora_out
 
-
+###################################################################################################
 
 # Ce se întâmplă în forward pass:
 
@@ -118,8 +117,11 @@ class TextDataset(Dataset):
 #     },
 #     ...
 # ]
+
+
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 class InstructionDataset(Dataset):
-    def __init__(self, data, tokenizer, max_len):
+    def __init__(self, data, tokenizer, max_len=512):
         self.data = data
         self.tokenizer = tokenizer
         self.max_len = max_len
@@ -129,40 +131,69 @@ class InstructionDataset(Dataset):
 
     def __getitem__(self, idx):
         item = self.data[idx]
-        messages = item["messages"]
+        msgs = item.get("messages", [])
 
-        user_msg = messages[0]["content"]
-        assistant_msg = messages[1]["content"]
+        last_assistant_idx = None
+        for i, m in enumerate(msgs):
+            if m.get("role") == "assistant":
+                last_assistant_idx = i
 
-        # Format: [INST] user message [/INST] assistant message
-        prompt = f"[INST] {user_msg} [/INST]"
-        response = f" {assistant_msg}"
-        full_text = prompt + response
+        if last_assistant_idx is None:
+            prompt_text = "[INST] Întrebare [/INST]"
+            response_text = " Răspuns"
+        else:
+            context_msgs = msgs[:last_assistant_idx]
+            target_msg = msgs[last_assistant_idx]["content"]
+            prompt_parts = []
+            i = 0
+            while i < len(context_msgs):
+                m = context_msgs[i]
+                if m["role"] == "user":
+                    user_content = m["content"]
+                    assistant_follow = ""
+                    if i + 1 < len(context_msgs) and context_msgs[i + 1]["role"] == "assistant":
+                        assistant_follow = " " + context_msgs[i + 1]["content"]
+                        i += 1
+                    prompt_parts.append(f"[INST] {user_content} [/INST]{assistant_follow}")
+                elif m["role"] == "assistant":
+                    prompt_parts.append(m["content"])
+                i += 1
+            prompt_text = "".join(prompt_parts) if prompt_parts else "[INST] Întrebare [/INST]"
+            response_text = " " + target_msg
 
-        prompt_encoded = self.tokenizer(
-            prompt,
-            add_special_tokens=True,
-            truncation=False,
-            return_tensors="pt"
-        )
-        prompt_len = prompt_encoded["input_ids"].shape[1]
+        prompt_ids = self.tokenizer(prompt_text, add_special_tokens=False)["input_ids"]
+        resp_ids = self.tokenizer(response_text if response_text.strip() else " [OK]", add_special_tokens=False)["input_ids"]
 
-        full_encoded = self.tokenizer(
-            full_text,
-            truncation=True,
-            max_length=self.max_len,
-            padding="max_length",
-            return_tensors="pt"
-        )
+        max_prompt_len = max(1, self.max_len - self.min_resp_tokens)
+        if len(prompt_ids) > max_prompt_len:
+            prompt_ids = prompt_ids[:max_prompt_len]
 
-        # (1, max_len) → (max_len,)
-        input_ids = full_encoded["input_ids"].squeeze(0)
-        attention_mask = full_encoded["attention_mask"].squeeze(0)
+        input_ids = (prompt_ids + resp_ids)[:self.max_len]
+        attention_mask = [1] * len(input_ids)
+        pad_len = self.max_len - len(input_ids)
+        if pad_len > 0:
+            pad_id = self.tokenizer.pad_token_id
+            input_ids += [pad_id] * pad_len
+            attention_mask += [0] * pad_len
 
-        labels = input_ids.clone()
+        input_ids_tensor = torch.tensor(input_ids, dtype=torch.long)
+        attention_mask_tensor = torch.tensor(attention_mask, dtype=torch.long)
 
-        labels[:prompt_len] = -100  # Ignoră prompt-ul
-        labels[attention_mask == 0] = -100  # Ignoră padding-ul
+        labels = input_ids_tensor.clone()
+        prompt_len = min(len(prompt_ids), self.max_len)
+        labels[:prompt_len] = -100
+        labels[attention_mask_tensor == 0] = -100
+
+        if (labels != -100).sum().item() == 0:
+            # inject fallback token(s)
+            fb = self.tokenizer(" [OK]", add_special_tokens=False)["input_ids"]
+            pos = prompt_len
+            for t in fb:
+                if pos >= self.max_len: break
+                input_ids_tensor[pos] = t
+                attention_mask_tensor[pos] = 1
+                labels[pos] = t
+                pos += 1
 
         # Exemplu:
         # input_ids: [INST, Când, sunt, adm, ?, /INST, Adm, sunt, în, iul, ., 0, 0]
@@ -170,12 +201,12 @@ class InstructionDataset(Dataset):
         #             └────── ignoră prompt ──────┘       └─ învață ─┘  └─ ignoră pad ─┘
 
         return {
-            "input_ids": input_ids,
-            "attention_mask": attention_mask,
+            "input_ids": input_ids_tensor,
+            "attention_mask": attention_mask_tensor,
             "labels": labels
         }
 
-
+###################################################################################################
 
 def lora_inject(model,rank,alpha):
     dtype=next(model.parameters()).dtype
@@ -213,7 +244,7 @@ def lora_inject(model,rank,alpha):
                             orig_out = orig_forward(x)
                             return lora_layer(orig_out, x)
                         return new_forward
-
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     module.forward = make_forward(module.forward, lora_layer)
 
         layer_index+=1
@@ -226,19 +257,34 @@ def lora_inject(model,rank,alpha):
     return model, lora_layers
 
 
-def read_text_dataset(text_dataset_path,max_samples):
+def read_text_dataset(text_dataset_path):
     sample_texts = []
     with open(text_dataset_path, "r", encoding="utf-8") as f:
-        for i, line in enumerate(f):
-            if i >= max_samples:
-                break
-            data = json.loads(line)
-            sample_texts.append(data["text"])
-
-    print(f"Loaded {len(sample_texts)} examples")
+        sample_texts = [json.loads(line)["text"] for line in f]
+    return sample_texts
 
 
-def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3):
+def read_qa_dataset(qa_dataset_path, max_samples=None, filter_empty=True):
+    with open(qa_dataset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if filter_empty:
+        filtered = []
+        for obj in data:
+            msgs = obj.get("messages", [])
+            if len(msgs) == 0:
+                continue
+            has_user = any(m.get("role") == "user" for m in msgs)
+            has_assistant = any(m.get("role") == "assistant" for m in msgs)
+            if has_user and has_assistant:
+                filtered.append(obj)
+        data = filtered
+    if max_samples:
+        data = data[:max_samples]
+    print(f"Loaded {len(data)} Q&A examples (after filtering)")
+    return data
+
+
+def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
     model.train()
 
     for epoch in range(epochs):
@@ -267,9 +313,12 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3):
             loss.backward()
 
             if (step + 1) % grad_accum_steps == 0:
+                # total_norm = (∑ ||g_i||_2^2)^(1/2); dacă total_norm > max_grad_norm, înmulțește fiecare g_i cu clip_coef = max_grad_norm / (total_norm + ε);
+                # stabilizează antrenarea, limitează pașii mari ai optimizatorului fără a altera direcția gradientului (un downscaling al gradientilor)
+                torch.nn.utils.clip_grad_norm_([p for p in model.parameters() if p.requires_grad],max_grad_norm)
+                
                 xm.optimizer_step(optimizer)
                 optimizer.zero_grad()
-                # xla.sync()
                 xm.mark_step()
 
             epoch_loss += loss.item() * grad_accum_steps
@@ -282,12 +331,6 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3):
         print(f"\nEpoch {epoch + 1} completed - Average Loss: {avg_epoch_loss:.4f}")
 
     return avg_epoch_loss
-
-
-def save_model(lora_layers,tokenizer):
-    lora_state = {name: layer.state_dict() for name, layer in lora_layers.items()}
-    torch.save(lora_state, "lora_weights.pt")
-    tokenizer.save_pretrained("./model_output")
 
 
 def inference(model,tokenizer):
@@ -311,13 +354,76 @@ def inference(model,tokenizer):
         print(f"\nPrompt: {prompt}")
         print(f"Generated: {generated_text}")
 
+
+###################################################################################################
+def save_model(lora_layers,tokenizer):
+    lora_state = {name: layer.state_dict() for name, layer in lora_layers.items()}
+    torch.save(lora_state, "lora_weights.pt")
+    tokenizer.save_pretrained("./model_output")
+
+
+def merge_and_save_full_model(model, lora_layers, tokenizer, output_dir="./merged_model"):
+    os.makedirs(output_dir, exist_ok=True)
+
+    print("\n[STATUS] Merging LoRA weights into base model...")
+
+    lora_modules = {}
+    for layer_idx in range(len(model.model.layers)):
+        layer = model.model.layers[layer_idx]
+        for module_name in ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]:
+            if hasattr(layer.self_attn, module_name):
+                module = getattr(layer.self_attn, module_name)
+
+                lora_name = f"lora_layer_{layer_idx}_{module_name}"
+                if lora_name in lora_layers:
+                    lora_modules[(layer_idx, module_name)] = (module, lora_layers[lora_name])
+
+    with torch.no_grad():
+        for (layer_idx, module_name), (module, lora_layer) in lora_modules.items():
+            A = lora_layer.A.cpu() 
+            B = lora_layer.B.cpu()  
+
+            delta_W = (A @ B) * lora_layer.scaling
+            
+            original_device = module.weight.device
+            module_weight_cpu = module.weight.cpu()
+
+            module_weight_cpu.data += delta_W.T.to(module_weight_cpu.dtype)
+            
+            module.weight.data = module_weight_cpu.to(original_device)
+
+
+    for lora_name in lora_layers.keys():
+        if hasattr(model, lora_name):
+            delattr(model, lora_name)
+
+    for layer in model.model.layers:
+        for module_name in ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]:
+            if hasattr(layer.self_attn, module_name):
+                module = getattr(layer.self_attn, module_name)
+                if hasattr(module, '__class__'):
+                    module.forward = nn.Linear.forward.__get__(module, nn.Linear)
+
+    print("\n[STATUS] Saving merged model...")
+
+    model = model.cpu()
+    
+    model.save_pretrained(output_dir)
+    tokenizer.save_pretrained(output_dir)
+
+    print(f"\n[STATUS] Full model saved in {output_dir}")
+    return model
+
+###################################################################################################
+
 def main():
 
     rank=32
-    alpha=64
+    alpha=32
     batch_size=4
-    lr=5e-5
-    text_dataset_path="training_data.jsonl"
+    lr=1e-5
+    text_dataset_path="text-data.jsonl"
+    qa_dataset_path = "qa-data.json"
 
 
     if xm.xla_device_hw(xm.xla_device()) != 'TPU':
@@ -331,6 +437,7 @@ def main():
     tokenizer=AutoTokenizer.from_pretrained("mistralai/Mistral-7B-Instruct-v0.1")
     tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
+    tokenizer.model_max_length = 8192
 
     print("\n[STATUS] Tokenizer initialized.\n")
 
@@ -349,15 +456,18 @@ def main():
 
     model=model.to(device)
 
+    ###############################################################################################
 
-    with open(text_dataset_path, "r", encoding="utf-8") as f:
-        sample_texts = [json.loads(line)["text"] for line in f]
+    print("\n[STATUS] PHASE 1: Training on text completion dataset")
+
+    sample_texts=read_text_dataset(text_dataset_path)
 
     print("\n[STATUS] Text processed from file.\n")
+    print(f"\n[STATUS] Loaded {len(sample_texts)} samples\n")
 
-    text_dataset=TextDataset(texts=sample_texts,tokenizer=tokenizer)
+    text_dataset=TextDataset(texts=sample_texts,tokenizer=tokenizer,max_len=8192)#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     text_dataloader=DataLoader(
-        dataset=text_dataset,
+        text_dataset,
         batch_size=batch_size,
         shuffle=True,
         num_workers=0 #neaparat pe TPU
@@ -371,15 +481,41 @@ def main():
 
     print("\n[STATUS] Startting training process.\n")
 
-    train(model=model,dataloader=text_dataloader,optimizer=optimizer,device=device,epochs=2)
+    train(model=model,dataloader=text_dataloader,optimizer=optimizer,device=device,epochs=1)
 
-    save_model(lora_layers=lora_layers,tokenizer=tokenizer)
-
-    print("\n[STATUS] Inference\n")
-
-    inference(model,tokenizer)
+    ###############################################################################################
 
 
+    print("\n[STATUS] PHASE 2: Training on Q&A instruction dataset")
+    
+    qa_data = read_qa_dataset(qa_dataset_path)
+    
+    print(f"[STATUS] Loaded {len(qa_data)} Q&A samples\n")
+    
+    qa_dataset = InstructionDataset(data=qa_data, tokenizer=tokenizer,max_len=8192)#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    qa_dataloader = DataLoader(
+        qa_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        num_workers=0
+    )
+    qa_dataloader = pl.MpDeviceLoader(qa_dataloader, device)
+    
+    print("[STATUS] Starting Q&A training\n")
+    train(model=model,dataloader=qa_dataloader,optimizer=optimizer,device=device, epochs=3)
+    
+    ###############################################################################################
+
+    print("\n[STATUS] Saving model\n")
+    save_model(lora_layers=lora_layers, tokenizer=tokenizer)
+
+    print("\n[STATUS] Saving full merged model\n")
+    merge_and_save_full_model(model, lora_layers, tokenizer, output_dir="./merged_model")
+    
+    
+    print("\n[STATUS] Inference tests\n")
+    inference(model, tokenizer)
+    
 
 
 

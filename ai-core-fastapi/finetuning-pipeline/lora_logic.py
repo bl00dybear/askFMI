@@ -1,0 +1,83 @@
+import torch
+import torch.nn as nn
+
+
+class LoRALayer(nn.Module):
+    def __init__(self, in_feat,out_feat,rank=8,alpha=16,dtype=torch.bfloat16):
+        super().__init__()
+
+        self.rank=rank
+        self.alpha=alpha
+        self.scaling=alpha/rank
+        self.dtype=dtype
+
+        self.A=nn.Parameter(torch.zeros(in_feat,rank,dtype=dtype))
+        self.B=nn.Parameter(torch.zeros(rank,out_feat,dtype=dtype))
+
+        # W ~ N(0, sqrt(2/n)) - distributia kaiming
+        # W ~ U(-bound, bound) unde bound = sqrt(6 / ((1 + a²) * fan_in)) - distributia uniforma kaiming
+        # fan_in e nr de inputuri al layerului  Q
+        # dezvoltata pentru a evita gradient vanishing si gradient exploding, optimizata pentu ReLU
+
+        nn.init.kaiming_uniform_(tensor=self.A,mode='fan_in',a=5**0.5)
+        nn.init.zeros_(self.B)
+
+    # forwardul cu lora functioneaza asa: y = Wx + α/r*B(Ax) (vezi /doc/LoRA.pdf)
+    def forward(self, orig_output,tensor):
+        tensor=tensor.to(self.dtype)
+        # tensor shape: (batch, seq_len, in_feat) or (batch*seq_len, in_feat)
+        # A shape: (in_feat, rank)
+        # B shape: (rank, out_feat)
+        lora_out = (tensor @ self.A) @ self.B * self.scaling
+        return orig_output+lora_out
+    
+
+
+
+def lora_inject(model,rank,alpha):
+    dtype=next(model.parameters()).dtype
+
+    # loop care da freeze la parametrii originali ai modelului, deoarece nu vrem sa fie antrenati
+    for param in model.parameters():
+        param.requires_grad = False
+
+    # vezi /doc/mistral7b.md pentru a vedea unde sunt modulele astea, si pe ele adaugam lora deoarece
+    # astea sunt layerele care invata. prioritar sunt modulele din self attention si daca ne permit resursele
+    # adaugam lora si pe MLP (se poate si fara MLP pentru eficienta computationala, dar e trade-off pe performanta)
+    layer_modules=["q_proj","v_proj","k_proj","o_proj","gate_proj","up_proj","down_proj"]
+    lora_layers={}
+    layer_index=0
+
+    # /doc/mistral7b.md <-- acolo ai structura modelului, necesara pt a intelege parcurgerea asta de layere si module
+    # lora_layers exista deoarece vrem sa salvam weight urile de dupa antrenament si ele se salveaza dictionar
+    for layer in model.model.layers:
+        for layer_module in layer_modules:
+            if hasattr(layer.self_attn,layer_module):
+                module=getattr(layer.self_attn,layer_module)
+
+                if isinstance(module,nn.Linear):
+                    in_feat=module.in_features
+                    out_feat=module.out_features
+
+                    lora_layer=LoRALayer(in_feat=in_feat,out_feat=out_feat,rank=rank,alpha=alpha,dtype=dtype)
+                    layer_name=f"lora_layer_{layer_index}_{layer_module}"
+                    setattr(model, layer_name,lora_layer)
+                    lora_layers[layer_name]=lora_layer
+
+                    # module.forward=lambda tensor,orig=module.forward,lora=lora_layer:lora(orig(tensor),tensor)
+                    def make_forward(orig_forward, lora_layer):
+                        def new_forward(x):
+                            orig_out = orig_forward(x)
+                            return lora_layer(orig_out, x)
+                        return new_forward
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                    module.forward = make_forward(module.forward, lora_layer)
+
+        layer_index+=1
+
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    total = sum(p.numel() for p in model.parameters())
+    print(f"\nLoRA injected: {len(lora_layers)} adapters")
+    print(f"Trainable: {trainable:,} / {total:,} ({100*trainable/total:.2f}%)")
+
+    return model, lora_layers
