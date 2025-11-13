@@ -29,9 +29,11 @@ import math
 
 def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
     model.train()
+    is_master = xm.is_master_ordinal()
+
 
     for epoch in range(epochs):
-        if xm.is_master_ordinal():
+        if is_master:
             print(f"\n{'='*60}\nEpoch {epoch + 1}/{epochs}\n{'='*60}")
 
         epoch_loss_sum = 0.0
@@ -92,14 +94,13 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
 
             # Media cross-replica pentru logging stabil
             with torch.no_grad():
-                step_loss = (loss.detach() * grad_accum_steps).float()
-                mean_loss = xm.mesh_reduce("loss_mean", step_loss, lambda t: torch.mean(torch.stack(t)))
-                epoch_loss_sum += mean_loss.item()
+                step_loss = float(loss.detach() * grad_accum_steps)
+                epoch_loss_sum += step_loss
                 steps_count += 1
 
             if step % 100 == 0 and xm.is_master_ordinal():
                 avg_loss = epoch_loss_sum / max(1, steps_count)
-                print(f"Step [{step}/{total_batches}] - Loss: {mean_loss.item():.4f} - Avg Loss: {avg_loss:.4f}")
+                print(f"Step [{step}/{total_batches}] - Loss: {step_loss.item():.4f} - Avg Loss: {avg_loss:.4f}")
 
         avg_epoch_loss = epoch_loss_sum / max(1, steps_count)
         if xm.is_master_ordinal():

@@ -11,16 +11,16 @@ class LoRALayer(nn.Module):
         self.scaling=alpha/rank
         self.dtype=dtype
 
-        self.A=nn.Parameter(torch.zeros(in_feat,rank,dtype=dtype))
-        self.B=nn.Parameter(torch.zeros(rank,out_feat,dtype=dtype))
+        self.A=nn.Linear(torch.zeros(in_feat,rank,dtype=dtype))
+        self.B=nn.Linear(torch.zeros(rank,out_feat,dtype=dtype))
 
         # W ~ N(0, sqrt(2/n)) - distributia kaiming
         # W ~ U(-bound, bound) unde bound = sqrt(6 / ((1 + a²) * fan_in)) - distributia uniforma kaiming
         # fan_in e nr de inputuri al layerului  Q
         # dezvoltata pentru a evita gradient vanishing si gradient exploding, optimizata pentu ReLU
 
-        nn.init.kaiming_uniform_(tensor=self.A,mode='fan_in',a=5**0.5)
-        nn.init.zeros_(self.B)
+        nn.init.kaiming_uniform_(tensor=self.A.weight,mode='fan_in',a=5**0.5)
+        nn.init.zeros_(self.B.weight)
 
     # forwardul cu lora functioneaza asa: y = Wx + α/r*B(Ax) (vezi /doc/LoRA.pdf)
     def forward(self, orig_output,tensor):
@@ -28,7 +28,7 @@ class LoRALayer(nn.Module):
         # tensor shape: (batch, seq_len, in_feat) or (batch*seq_len, in_feat)
         # A shape: (in_feat, rank)
         # B shape: (rank, out_feat)
-        lora_out = (tensor @ self.A) @ self.B * self.scaling
+        lora_out = self.B(self.A(tensor))*self.scaling
         return orig_output+lora_out
     
 
@@ -44,14 +44,15 @@ def lora_inject(model,rank,alpha):
     # vezi /doc/mistral7b.md pentru a vedea unde sunt modulele astea, si pe ele adaugam lora deoarece
     # astea sunt layerele care invata. prioritar sunt modulele din self attention si daca ne permit resursele
     # adaugam lora si pe MLP (se poate si fara MLP pentru eficienta computationala, dar e trade-off pe performanta)
-    layer_modules=["q_proj","v_proj","k_proj","o_proj","gate_proj","up_proj","down_proj"]
+    att_modules=["q_proj","v_proj","k_proj","o_proj","gate_proj"]
+    mlp_modules=["gate_proj","up_proj","down_proj"]
     lora_layers={}
     layer_index=0
 
     # /doc/mistral7b.md <-- acolo ai structura modelului, necesara pt a intelege parcurgerea asta de layere si module
     # lora_layers exista deoarece vrem sa salvam weight urile de dupa antrenament si ele se salveaza dictionar
     for layer in model.model.layers:
-        for layer_module in layer_modules:
+        for layer_module in att_modules:
             if hasattr(layer.self_attn,layer_module):
                 module=getattr(layer.self_attn,layer_module)
 
@@ -59,19 +60,31 @@ def lora_inject(model,rank,alpha):
                     in_feat=module.in_features
                     out_feat=module.out_features
 
-                    lora_layer=LoRALayer(in_feat=in_feat,out_feat=out_feat,rank=rank,alpha=alpha,dtype=dtype)
-                    layer_name=f"lora_layer_{layer_index}_{layer_module}"
-                    setattr(model, layer_name,lora_layer)
-                    lora_layers[layer_name]=lora_layer
+                lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype)
+                layer_name = f"lora_att_{layer_index}_{layer_module}"
 
-                    # module.forward=lambda tensor,orig=module.forward,lora=lora_layer:lora(orig(tensor),tensor)
-                    def make_forward(orig_forward, lora_layer):
-                        def new_forward(x):
-                            orig_out = orig_forward(x)
-                            return lora_layer(orig_out, x)
-                        return new_forward
-# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    module.forward = make_forward(module.forward, lora_layer)
+                setattr(module, "lora_adapter", lora_layer)
+                lora_layers[layer_name] = lora_layer
+ 
+                def new_forward(x, orig_forward=module.forward, adapter=lora_layer):
+                    return adapter(orig_forward(x), x)
+                module.forward = new_forward
+
+        if hasattr(layer, "mlp"):
+            for layer_module in mlp_modules:
+                if hasattr(layer.mlp, layer_module):
+                    module = getattr(layer.mlp, layer_module)
+                    if isinstance(module, nn.Linear):
+                        in_feat, out_feat = module.in_features, module.out_features
+                    lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype)
+                    layer_name = f"lora_mlp_{layer_index}_{layer_module}"
+                    setattr(module, "lora_adapter", lora_layer)
+                    lora_layers[layer_name] = lora_layer
+
+                    def new_forward(x, orig_forward=module.forward, adapter=lora_layer):
+                        return adapter(orig_forward(x), x)
+                    module.forward = new_forward
+
 
         layer_index+=1
 

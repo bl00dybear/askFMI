@@ -3,6 +3,8 @@ import torch_xla.core.xla_model as xm
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from torch.utils.data import DataLoader
 import torch_xla.distributed.parallel_loader as pl
+from torch.utils.data.distributed import DistributedSampler
+
 
 
 
@@ -19,8 +21,9 @@ def main():
     rank=32
     alpha=32
     batch_size=1
-    lr=1e-5
-    max_seq_len = 4096
+    per_core_batch = 1
+    lr=1e-4
+    max_seq_len = 1024
     grad_accum_steps = 8
     text_dataset_path="text-data.jsonl"
     qa_dataset_path = "qna-data.json"
@@ -31,6 +34,11 @@ def main():
         return
     else:
         device=xm.xla_device()
+        world_size = xm.xrt_world_size()
+        ordinal = xm.get_ordinal()
+        is_master = xm.is_master_ordinal()
+        if is_master:
+            print(f"[STATUS] TPU cores: {world_size} | current rank: {ordinal}")
 
     print("\n[STATUS] Pipeline started.\n")
 
@@ -53,10 +61,15 @@ def main():
     model.config.use_cache = False
 
     # reduce activation memnory 
-    try:
-        model.gradient_checkpointing_enable()
-    except Exception:
-        pass
+    # try:
+    #     model.gradient_checkpointing_enable(
+    #         gradient_checkpointing_kwargs={"use_reentrant": False}
+    #     )
+    # except TypeError:
+    #     # versiuni vechi Transformers -> dezactivează pentru TPU
+    #     pass
+    # except Exception:
+    #     pass
 
     model,lora_layers=lora_inject(model=model,rank=rank,alpha=alpha)
 
@@ -72,24 +85,26 @@ def main():
     print(f"\n[STATUS] Loaded {len(sample_texts)} samples\n")
 
     text_dataset=TextDataset(texts=sample_texts,tokenizer=tokenizer,max_len=max_seq_len)
-    text_dataloader=DataLoader(
+    text_sampler = DistributedSampler(text_dataset, num_replicas=world_size, rank=ordinal, shuffle=True, drop_last=False)
+    text_loader = DataLoader(
         text_dataset,
-        batch_size=batch_size,
-        shuffle=True,
-        num_workers=0, #neaparat pe TPU
+        batch_size=per_core_batch,
+        sampler=text_sampler,
+        num_workers=0,
         drop_last=False
     )
-    text_dataloader=pl.MpDeviceLoader(loader=text_dataloader,device=device)
+    text_loader = pl.MpDeviceLoader(text_loader, device, loader_prefetch_size=8)
 
     print("\n[STATUS] Dataloader configure\n")
 
     trainable_params = [p for p in model.parameters() if p.requires_grad]
-    optimizer = torch.optim.AdamW(trainable_params, lr=lr)
+    optimizer = torch.optim.AdamW(trainable_params, lr=lr, betas=(0.9, 0.95), weight_decay=0.01)
 
     print("\n[STATUS] Startting training process.\n")
 
-    train(model=model,dataloader=text_dataloader,optimizer=optimizer,device=device,epochs=1,grad_accum_steps=grad_accum_steps)
-
+    text_sampler.set_epoch(0)
+    train(model=model, dataloader=text_loader, optimizer=optimizer, device=device,
+          epochs=1, grad_accum_steps=grad_accum_steps)
     ###############################################################################################
 
 
@@ -100,18 +115,20 @@ def main():
     print(f"[STATUS] Loaded {len(qa_data)} Q&A samples\n")
     
     qa_dataset = InstructionDataset(data=qa_data, tokenizer=tokenizer,max_len=max_seq_len,min_resp_tokens=16)
-    qa_dataloader = DataLoader(
+    qa_sampler = DistributedSampler(qa_dataset, num_replicas=world_size, rank=ordinal, shuffle=True, drop_last=False)
+    qa_loader = DataLoader(
         qa_dataset,
-        batch_size=batch_size,
-        shuffle=True,
+        batch_size=per_core_batch,
+        sampler=qa_sampler,
         num_workers=0,
         drop_last=False
     )
-    qa_dataloader = pl.MpDeviceLoader(qa_dataloader, device)
+    qa_loader = pl.MpDeviceLoader(qa_loader, device, loader_prefetch_size=8)
     
     print("[STATUS] Starting Q&A training\n")
-    train(model=model,dataloader=qa_dataloader,optimizer=optimizer,device=device, epochs=3, grad_accum_steps=grad_accum_steps)
-    
+    qa_sampler.set_epoch(0)
+    train(model=model, dataloader=qa_loader, optimizer=optimizer, device=device,
+          epochs=3, grad_accum_steps=grad_accum_steps)    
     ###############################################################################################
 
     print("\n[STATUS] Saving model\n")
