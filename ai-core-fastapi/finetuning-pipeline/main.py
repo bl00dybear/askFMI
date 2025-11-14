@@ -26,10 +26,10 @@ def main():
     rank=32
     alpha=32
     batch_size=1
-    per_core_batch = 4
+    per_core_batch = 4   #Aici ar trebui incercat 8 pt eficientizare 
     lr=1e-4
     max_seq_len = 1024
-    grad_accum_steps = 8
+    grad_accum_steps = 8  #Aici ar trebui incercat 16 pt eficientizare si saturare TPU
     text_dataset_path="text-data.jsonl"
     qa_dataset_path = "qna-data.json"
 
@@ -76,7 +76,7 @@ def main():
     # except Exception:
     #     pass
 
-    model,lora_layers=lora_inject(model=model,rank=rank,alpha=alpha)
+    model,lora_layers=lora_inject(model=model,rank=rank,alpha=alpha,device=device)
 
     model=model.to(device)
 

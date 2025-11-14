@@ -3,16 +3,16 @@ import torch.nn as nn
 
 
 class LoRALayer(nn.Module):
-    def __init__(self, in_feat,out_feat,rank=8,alpha=16,dtype=torch.bfloat16):
+    def __init__(self, in_feat,out_feat,rank=8,alpha=16,dtype=torch.bfloat16,device=None):
         super().__init__()
 
         self.rank=rank
         self.alpha=alpha
         self.scaling=alpha/rank
         self.dtype=dtype
-
-        self.A = nn.Linear(in_feat, rank, bias=False)
-        self.B = nn.Linear(rank, out_feat, bias=False)
+        self.device=device
+        self.A = nn.Linear(in_feat, rank, bias=False).to(dtype=self.dtype, device=device)
+        self.B = nn.Linear(rank, out_feat, bias=False).to(dtype=self.dtype, device=device)
 
         # W ~ N(0, sqrt(2/n)) - distributia kaiming
         # W ~ U(-bound, bound) unde bound = sqrt(6 / ((1 + a²) * fan_in)) - distributia uniforma kaiming
@@ -22,9 +22,11 @@ class LoRALayer(nn.Module):
         nn.init.kaiming_uniform_(tensor=self.A.weight,mode='fan_in',a=5**0.5)
         nn.init.zeros_(self.B.weight)
 
+
     # forwardul cu lora functioneaza asa: y = Wx + α/r*B(Ax) (vezi /doc/LoRA.pdf)
     def forward(self, orig_output,tensor):
-        tensor=tensor.to(self.dtype)
+        # tensor=tensor.to(self.dtype)  nu mai e nevoie deoarece am mutat A si B pe dtype-ul corect la initializare
+
         # tensor shape: (batch, seq_len, in_feat) or (batch*seq_len, in_feat)
         # A shape: (in_feat, rank)
         # B shape: (rank, out_feat)
@@ -34,7 +36,7 @@ class LoRALayer(nn.Module):
 
 
 
-def lora_inject(model,rank,alpha):
+def lora_inject(model,rank,alpha,device):
     dtype=next(model.parameters()).dtype
 
     # loop care da freeze la parametrii originali ai modelului, deoarece nu vrem sa fie antrenati
@@ -60,7 +62,7 @@ def lora_inject(model,rank,alpha):
                     in_feat=module.in_features
                     out_feat=module.out_features
 
-                lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype)
+                lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype,device=device)
                 layer_name = f"lora_att_{layer_index}_{layer_module}"
 
                 setattr(module, "lora_adapter", lora_layer)
@@ -76,7 +78,7 @@ def lora_inject(model,rank,alpha):
                     module = getattr(layer.mlp, layer_module)
                     if isinstance(module, nn.Linear):
                         in_feat, out_feat = module.in_features, module.out_features
-                    lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype)
+                    lora_layer = LoRALayer(in_feat, out_feat, rank=rank, alpha=alpha, dtype=dtype, device=device)
                     layer_name = f"lora_mlp_{layer_index}_{layer_module}"
                     setattr(module, "lora_adapter", lora_layer)
                     lora_layers[layer_name] = lora_layer
