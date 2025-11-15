@@ -30,7 +30,7 @@ import math
 
 def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
     model.train()
-    is_master = xm.is_master_ordinal()
+    is_master = xr.is_master_ordinal()
     world_size = xr.world_size()  # <— NEW: nr. de core-uri
 
 
@@ -75,7 +75,7 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                 loss.backward()
             except RuntimeError as e:
                 if "RESOURCE_EXHAUSTED" in str(e) or "out of memory" in str(e):
-                    if xm.is_master_ordinal():
+                    if xr.is_master_ordinal():
                         print("[WARN] OOM/RESOURCE_EXHAUSTED on batch; skipping.")
                     optimizer.zero_grad(set_to_none=True)
                     xm.mark_step()

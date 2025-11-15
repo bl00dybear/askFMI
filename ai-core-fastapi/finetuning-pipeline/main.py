@@ -67,7 +67,7 @@ def _worker_main(index=None):
 
     rank=32
     alpha=32
-    per_core_batch = 2
+    per_core_batch = 3
     lr=1e-4
     max_seq_len = 1024
     grad_accum_steps = 8
@@ -184,6 +184,8 @@ def _worker_main(index=None):
 
 if __name__ == "__main__":
     if os.environ.get("PJRT_DEVICE"):
-        _worker_main(index=0)   # PJRT: un proces; folosește launcher extern pt 8
+        _worker_main(index=0)   
     else:
         xmp.spawn(_worker_main, args=(), nprocs=8)
+
+#  PJRT_DEVICE=TPU PJRT_LOCAL_PROCESS_COUNT=8 python3 main.py
