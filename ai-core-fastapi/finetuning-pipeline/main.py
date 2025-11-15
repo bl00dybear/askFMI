@@ -70,7 +70,7 @@ def _worker_main(index=None):
     per_core_batch = 3
     lr=1e-4
     max_seq_len = 1024
-    grad_accum_steps = 8
+    grad_accum_steps = 4
 
     text_dataset_path, qa_dataset_path = _resolve_dataset_paths()
 
@@ -183,9 +183,9 @@ def _worker_main(index=None):
 
 
 if __name__ == "__main__":
-    if os.environ.get("PJRT_DEVICE"):
-        _worker_main(index=0)   
-    else:
-        xmp.spawn(_worker_main, args=(), nprocs=8)
-
+    procs = int(os.environ.get("PJRT_LOCAL_PROCESS_COUNT", "1"))
+    if procs <= 1:
+        print("[STATUS] Warning: PJRT_LOCAL_PROCESS_COUNT not set; running single process (1 core).")
+    xmp.spawn(_worker_main, args=(), nprocs=procs)
+    
 #  PJRT_DEVICE=TPU PJRT_LOCAL_PROCESS_COUNT=8 python3 main.py

@@ -30,8 +30,8 @@ import math
 
 def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
     model.train()
-    is_master = xr.is_master_ordinal()
-    world_size = xr.world_size()  # <— NEW: nr. de core-uri
+    is_master = (xr.global_ordinal() == 0)
+    world_size = xr.world_size()  
 
 
 

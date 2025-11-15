@@ -2,10 +2,11 @@ import torch
 import os
 import torch.nn as nn
 import torch_xla.core.xla_model as xm
+import torch_xla.runtime as xr
 
 
 def save_model(lora_layers,tokenizer):
-    if xm.is_master_ordinal():
+    if xr.global_ordinal() == 0:
         lora_state = {name: layer.state_dict() for name, layer in lora_layers.items()}
         torch.save(lora_state, "lora_weights.pt")
         tokenizer.save_pretrained("./model_output")
@@ -13,7 +14,7 @@ def save_model(lora_layers,tokenizer):
 
 
 def merge_and_save_full_model(model, lora_layers, tokenizer, output_dir="./merged_model"):
-    if xm.is_master_ordinal():
+    if xr.global_ordinal() == 0:
         os.makedirs(output_dir, exist_ok=True)
 
         print("\n[STATUS] Merging LoRA weights into base model...")

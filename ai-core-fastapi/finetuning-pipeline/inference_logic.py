@@ -1,9 +1,10 @@
 import torch
 import torch_xla.core.xla_model as xm
+import torch_xla.runtime as xr
 
 
 def inference_cpu(model,tokenizer):
-    if not xm.is_master_ordinal():
+    if xr.global_ordinal() != 0:
         return
     
     model.eval()
