@@ -67,8 +67,7 @@ def _worker_main(index=None):
 
     rank=32
     alpha=32
-    batch_size=1
-    per_core_batch = 4
+    per_core_batch = 2
     lr=1e-4
     max_seq_len = 1024
     grad_accum_steps = 8
