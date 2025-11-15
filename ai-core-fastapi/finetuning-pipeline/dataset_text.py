@@ -62,6 +62,22 @@ class TextDataset(Dataset):
 
 def read_text_dataset(text_dataset_path):
     sample_texts = []
+    bad_lines = 0
     with open(text_dataset_path, "r", encoding="utf-8") as f:
-        sample_texts = [json.loads(line)["text"] for line in f]
+        for i, line in enumerate(f, start=1):
+            line = line.strip()
+            if not line:  # skip linii goale
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                bad_lines += 1
+                continue
+            text = obj.get("text")
+            if isinstance(text, str) and text.strip():
+                sample_texts.append(text)
+            else:
+                bad_lines += 1
+    if not sample_texts:
+        raise ValueError(f"No valid records found in {text_dataset_path}. Bad lines: {bad_lines}")
     return sample_texts

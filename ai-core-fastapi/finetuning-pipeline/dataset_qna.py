@@ -183,19 +183,27 @@ class InstructionDataset(Dataset):
         prompt_text = ex["prompt"]
         response_text = ex["response"] if ex["response"].strip() else " [OK]"
 
-        # Tokenizare fără adăugare auto de special tokens (folosim [INST]/[/INST])
-        p = self.tokenizer(prompt_text, add_special_tokens=False, truncation=False)
-        r = self.tokenizer(response_text, add_special_tokens=False, truncation=False)
+         # 1) Limitează promptul la (max_len - min_resp_tokens)
+        max_prompt_len = max(1, self.max_len - self.min_resp_tokens)
+        p = self.tokenizer(
+            prompt_text,
+            add_special_tokens=False,
+            truncation=True,
+            max_length=max_prompt_len,
+        )
         prompt_ids: List[int] = p["input_ids"]
+
+        # 2) Limitează răspunsul la spațiul rămas
+        remain = max(1, self.max_len - len(prompt_ids))
+        r = self.tokenizer(
+            response_text,
+            add_special_tokens=False,
+            truncation=True,
+            max_length=remain,
+        )
         resp_ids: List[int] = r["input_ids"]
 
-        # Rezervă spațiu minim pentru răspuns
-        max_prompt_len = max(1, self.max_len - self.min_resp_tokens)
-        if len(prompt_ids) > max_prompt_len:
-            prompt_ids = prompt_ids[:max_prompt_len]
-
-        # Concat + trunchiere finală
-        input_ids: List[int] = (prompt_ids + resp_ids)[: self.max_len]
+        input_ids: List[int] = prompt_ids + resp_ids
         attention_mask: List[int] = [1] * len(input_ids)
 
         # Padding la max_len
