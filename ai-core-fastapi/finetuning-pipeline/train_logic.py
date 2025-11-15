@@ -1,5 +1,6 @@
 import torch
 import torch_xla.core.xla_model as xm
+import torch_xla.runtime as xr 
 import math
 
 # Ce se întâmplă în forward pass:
@@ -30,6 +31,8 @@ import math
 def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
     model.train()
     is_master = xm.is_master_ordinal()
+    world_size = xr.world_size()  # <— NEW: nr. de core-uri
+
 
 
     for epoch in range(epochs):
@@ -62,7 +65,7 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                     labels=labels,
                     use_cache=False,
                 )
-                loss = outputs.loss / grad_accum_steps
+                loss = outputs.loss / (grad_accum_steps * world_size)
 
                 if not math.isfinite(loss.item()):
                     optimizer.zero_grad(set_to_none=True)
@@ -84,8 +87,8 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                     [p for p in model.parameters() if p.requires_grad],
                     max_grad_norm,
                 )
-                xm.optimizer_step(optimizer)
-                optimizer.zero_grad()
+                xm.optimizer_step(optimizer, barrier=True)
+                optimizer.zero_grad(set_to_none=True)
                 xm.mark_step()
 
             with torch.no_grad():
