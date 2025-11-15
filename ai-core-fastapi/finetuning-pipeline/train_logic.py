@@ -75,7 +75,7 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                 loss.backward()
             except RuntimeError as e:
                 if "RESOURCE_EXHAUSTED" in str(e) or "out of memory" in str(e):
-                    if xr.is_master_ordinal():
+                    if xr.global_ordinal() == 0:
                         print("[WARN] OOM/RESOURCE_EXHAUSTED on batch; skipping.")
                     optimizer.zero_grad(set_to_none=True)
                     xm.mark_step()
