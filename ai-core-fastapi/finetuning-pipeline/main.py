@@ -17,6 +17,20 @@ from dataset_qna import read_qa_dataset, InstructionDataset
 from train_logic import train
 from model_save_logic import save_model,merge_and_save_full_model
 from inference_logic import inference_cpu
+import logging
+
+class _XlaDeprecationFilter(logging.Filter):
+    def filter(self, record):
+        m = record.getMessage()
+        return ("xrt_world_size() will be removed" not in m
+                and "get_ordinal() will be removed" not in m
+                and "is_master_ordinal() will be removed" not in m)
+
+logging.getLogger().addFilter(_XlaDeprecationFilter())
+
+
+
+
 
 def _make_ranked_print():
     orig_print = print
@@ -187,5 +201,5 @@ if __name__ == "__main__":
     if procs <= 1:
         print("[STATUS] Warning: PJRT_LOCAL_PROCESS_COUNT not set; running single process (1 core).")
     xmp.spawn(_worker_main, args=(), nprocs=procs)
-    
+
 #  PJRT_DEVICE=TPU PJRT_LOCAL_PROCESS_COUNT=8 python3 main.py
