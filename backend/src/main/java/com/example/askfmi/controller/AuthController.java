@@ -6,6 +6,8 @@ import com.example.askfmi.dto.RegisterRequest;
 import com.example.askfmi.service.UserService;
 import com.example.askfmi.util.ValidationUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,7 +29,7 @@ public class AuthController {
         try {
             // Validate input
             ValidationUtil.ValidationResult validation = validationUtil.validateRegistration(
-                request.getName(), request.getEmail(), request.getPassword());
+                request.getName(), request.getEmail(), request.getPassword(), request.getConfirmPassword());
             
             if (!validation.isValid()) {
                 Map<String, Object> errorResponse = new HashMap<>();
@@ -39,11 +41,20 @@ public class AuthController {
 
             AuthResponse response = userService.register(request);
             return ResponseEntity.ok(response);
-        } catch (RuntimeException e) {
+        } catch (IllegalArgumentException e) {
+            // Handle password mismatch
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Registration failed");
-            errorResponse.put("message", e.getMessage());
+            errorResponse.put("error", e.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
+        } catch (DataIntegrityViolationException e) {
+            // Handle duplicate email
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "This email is already in use");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+        } catch (Exception e) {
+            Map<String, String> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Registration failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
     }
 
@@ -66,9 +77,8 @@ public class AuthController {
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
             Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "Login failed");
-            errorResponse.put("message", e.getMessage());
-            return ResponseEntity.badRequest().body(errorResponse);
+            errorResponse.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
         }
     }
 }

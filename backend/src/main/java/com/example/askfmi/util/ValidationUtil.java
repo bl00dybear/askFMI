@@ -31,7 +31,7 @@ public class ValidationUtil {
         public String getErrorsAsString() { return String.join(", ", errors); }
     }
 
-    public ValidationResult validateRegistration(String name, String email, String password) {
+    public ValidationResult validateRegistration(String name, String email, String password, String confirmPassword) {
         ValidationResult result = new ValidationResult();
 
         // Name validation
@@ -51,7 +51,9 @@ public class ValidationUtil {
         }
 
         // Password validation
-        if (password == null || password.isEmpty()) {
+        if(!password.equals(confirmPassword)) {
+            result.addError("Passwords do not match");
+        } else if (password == null || password.isEmpty()) {
             result.addError("Password is required");
         } else if (password.length() < 6) {
             result.addError("Password must be at least 6 characters");
