@@ -1,12 +1,15 @@
 package com.example.askfmi.util;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
+import java.security.Key;
+import java.util.Date;
 
 @Component
 public class JwtUtil {
@@ -17,22 +20,32 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long jwtExpirationMs;
 
+    private Key getSigningKey() {
+        byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
+
     public String generateToken(String email) {
-        // Create a simple token format: email:timestamp:signature
-        long expirationTime = System.currentTimeMillis() + jwtExpirationMs;
-        String payload = email + ":" + expirationTime;
-        String signature = createSignature(payload);
-        return Base64.getEncoder().encodeToString((payload + ":" + signature).getBytes());
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
+
+        return Jwts.builder()
+                .setSubject(email)
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
     }
 
     public String getEmailFromToken(String token) {
         try {
-            String decoded = new String(Base64.getDecoder().decode(token));
-            String[] parts = decoded.split(":");
-            if (parts.length >= 3) {
-                return parts[0];
-            }
-            throw new RuntimeException("Invalid token format");
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(getSigningKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            
+            return claims.getSubject();
         } catch (Exception e) {
             throw new RuntimeException("Invalid JWT token", e);
         }
@@ -40,40 +53,13 @@ public class JwtUtil {
 
     public boolean validateToken(String token) {
         try {
-            String decoded = new String(Base64.getDecoder().decode(token));
-            String[] parts = decoded.split(":");
-            if (parts.length != 3) {
-                return false;
-            }
-            
-            String email = parts[0];
-            long expirationTime = Long.parseLong(parts[1]);
-            String signature = parts[2];
-            
-            // Check expiration
-            if (System.currentTimeMillis() > expirationTime) {
-                return false;
-            }
-            
-            // Verify signature
-            String payload = email + ":" + expirationTime;
-            String expectedSignature = createSignature(payload);
-            return signature.equals(expectedSignature);
-            
+            Jwts.parserBuilder()
+                    .setSigningKey(getSigningKey())
+                    .build()
+                    .parseClaimsJws(token);
+            return true;
         } catch (Exception e) {
             return false;
-        }
-    }
-
-    private String createSignature(String payload) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            SecretKeySpec secretKey = new SecretKeySpec(jwtSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-            mac.init(secretKey);
-            byte[] signatureBytes = mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
-            return Base64.getEncoder().encodeToString(signatureBytes);
-        } catch (Exception e) {
-            throw new RuntimeException("Error creating signature", e);
         }
     }
 }
