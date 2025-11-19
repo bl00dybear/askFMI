@@ -94,8 +94,8 @@ def _worker_main(index=None):
         return
 
     device = xm.xla_device()
-    world_size = xr.world_size()             
-    ordinal = xr.global_ordinal()            
+    world_size = xr.world_size()
+    ordinal = xr.global_ordinal()
     is_master = (ordinal == 0)
     if is_master:
         print(f"[STATUS] TPU cores: {world_size} | current rank: {ordinal}")
