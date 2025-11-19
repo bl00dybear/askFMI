@@ -6,6 +6,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from torch.utils.data import DataLoader
 import torch_xla.distributed.parallel_loader as pl
 from torch.utils.data.distributed import DistributedSampler
+from torch.optim.lr_scheduler import CosineAnnealingLR
 
 import torch_xla.distributed.xla_multiprocessing as xmp 
 from pathlib import Path 
@@ -81,7 +82,7 @@ def _worker_main(index=None):
 
     rank=32
     alpha=32
-    per_core_batch = 3
+    per_core_batch = 2
     lr=1e-4
     max_seq_len = 1024
     grad_accum_steps = 4
@@ -155,8 +156,12 @@ def _worker_main(index=None):
         print("\n[STATUS] Starting training process.\n")
 
     text_sampler.set_epoch(0)
+
+    steps_phase1 = (len(text_loader) // grad_accum_steps) * 2 
+    scheduler1 = CosineAnnealingLR(optimizer, T_max=steps_phase1, eta_min=1e-6)
+
     train(model=model, dataloader=text_loader, optimizer=optimizer, device=device,
-          epochs=1, grad_accum_steps=grad_accum_steps)
+          epochs=2, grad_accum_steps=grad_accum_steps,scheduler=scheduler1)
 
     ###############################################################################################
 
@@ -179,8 +184,12 @@ def _worker_main(index=None):
 
     print("[STATUS] Starting Q&A training\n")
     qa_sampler.set_epoch(0)
+
+    steps_phase2 = (len(qa_loader) // grad_accum_steps) *1
+    scheduler2 = CosineAnnealingLR(optimizer, T_max=steps_phase2, eta_min=1e-6)
+
     train(model=model, dataloader=qa_loader, optimizer=optimizer, device=device,
-          epochs=3, grad_accum_steps=grad_accum_steps)
+          epochs=1, grad_accum_steps=grad_accum_steps, scheduler=scheduler2)
     ###############################################################################################
     
 

@@ -28,7 +28,7 @@ import math
 
 
 
-def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0):
+def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, max_grad_norm=1.0,scheduler=None):
     model.train()
     is_master = (xr.global_ordinal() == 0)
     world_size = xr.world_size()  
@@ -88,6 +88,10 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                     max_grad_norm,
                 )
                 xm.optimizer_step(optimizer, barrier=True)
+
+                if scheduler is not None:
+                    scheduler.step()
+                    
                 optimizer.zero_grad(set_to_none=True)
                 xm.mark_step()
 
