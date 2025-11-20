@@ -9,24 +9,20 @@ from torch.utils.data import Dataset
 
 
 def _load_json_or_jsonl(path: str) -> List[Dict[str, Any]]:
-    """
-    Încărcare tolerantă: .json (listă) sau .jsonl (un obiect/linie).
-    Ignoră linii goale și comentarii care încep cu // la începutul liniei.
-    """
+
     with open(path, "r", encoding="utf-8") as f:
         txt = f.read().strip()
 
     if not txt:
         return []
 
-    # Încercare directă JSON (așteptat: listă de obiecte)
+    # upload JSON
     try:
         data = json.loads(txt)
         if isinstance(data, dict) and "data" in data and isinstance(data["data"], list):
             return data["data"]
         if isinstance(data, list):
             return data
-        # Dacă e un singur obiect dict, pune-l într-o listă
         if isinstance(data, dict):
             return [data]
     except JSONDecodeError:
@@ -50,10 +46,6 @@ def _load_json_or_jsonl(path: str) -> List[Dict[str, Any]]:
 def read_qa_dataset(paths: Sequence[str] | str,
                     max_samples: Optional[int] = None,
                     filter_empty: bool = True) -> List[Dict[str, Any]]:
-    """
-    Citește unul sau mai multe fișiere și întoarce o listă de conversații valide:
-    fiecare element are cheia 'messages' cu roluri 'user'/'assistant'.
-    """
     if isinstance(paths, str):
         paths = [paths]
 
@@ -62,7 +54,7 @@ def read_qa_dataset(paths: Sequence[str] | str,
         items = _load_json_or_jsonl(p)
         all_items.extend(items)
 
-    # Normalizare și filtrare conversații invalide
+    # Norm + filter
     filtered: List[Dict[str, Any]] = []
     for obj in all_items:
         msgs = obj.get("messages")
@@ -91,22 +83,16 @@ def read_qa_dataset(paths: Sequence[str] | str,
     if max_samples:
         filtered = filtered[:max_samples]
 
-    print(f"Loaded {len(filtered)} Q&A examples (after filtering)")
+    print(f"[STATUS] Loaded {len(filtered)} Q&A examples (after filtering)")
     return filtered
 
 
 def _format_mistral_prompt_for_target(messages: List[Dict[str, str]], target_assistant_idx: int) -> Optional[Dict[str, str]]:
-    """
-    Construiește prompt și răspunsul-țintă pentru replica de la target_assistant_idx.
-    Formatare Mistral Instruct: [INST] user [/INST] assistant ... [INST] user [/INST] -> (target) assistant
-    Returnează None dacă nu există context util.
-    """
     if target_assistant_idx <= 0 or target_assistant_idx >= len(messages):
         return None
     if messages[target_assistant_idx]["role"] != "assistant":
         return None
-
-    # Context = toate mesajele până înainte de target_assistant_idx
+    
     prompt_parts: List[str] = []
     i = 0
     while i < target_assistant_idx:
@@ -114,13 +100,13 @@ def _format_mistral_prompt_for_target(messages: List[Dict[str, str]], target_ass
         if m["role"] == "user":
             user_content = m["content"].strip()
             assistant_follow = ""
-            # Dacă în context imediat după user urmează un assistant, include-l
+           
             if i + 1 < target_assistant_idx and messages[i + 1]["role"] == "assistant":
                 assistant_follow = " " + messages[i + 1]["content"].strip()
                 i += 1
             prompt_parts.append(f"[INST] {user_content} [/INST]{assistant_follow}")
         elif m["role"] == "assistant":
-            # Dacă există răspunsuri assistant standalone în context, includem textul lor.
+           
             prompt_parts.append(messages[i]["content"].strip())
         i += 1
 
@@ -131,9 +117,7 @@ def _format_mistral_prompt_for_target(messages: List[Dict[str, str]], target_ass
 
 
 def _conversation_to_examples(messages: List[Dict[str, str]]) -> List[Dict[str, str]]:
-    """
-    Dintr-o conversație multi-turn produce un exemplu/sarcină pentru fiecare răspuns 'assistant'.
-    """
+
     examples: List[Dict[str, str]] = []
     for idx, m in enumerate(messages):
         if m["role"] != "assistant":
