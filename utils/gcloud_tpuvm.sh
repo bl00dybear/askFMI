@@ -2,7 +2,7 @@
 
 gcloud alpha compute tpus tpu-vm create tpuvmv6e \
   --zone=europe-west4-a \
-  --accelerator-type=v6e-8 \
+  --accelerator-type=v6e-64 \
   --version=v2-alpha-tpuv6e \
   --project=rag-finetunning \
   --spot 

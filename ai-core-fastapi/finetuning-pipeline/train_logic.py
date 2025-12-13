@@ -65,7 +65,7 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
                     labels=labels,
                     use_cache=False,
                 )
-                loss = outputs.loss / (grad_accum_steps * world_size)
+                loss = outputs.loss / grad_accum_steps
 
                 if not math.isfinite(loss.item()):
                     optimizer.zero_grad(set_to_none=True)
@@ -91,18 +91,19 @@ def train(model, dataloader, optimizer, device, grad_accum_steps=4, epochs=3, ma
 
                 if scheduler is not None:
                     scheduler.step()
-                    
+
                 optimizer.zero_grad(set_to_none=True)
                 xm.mark_step()
 
             with torch.no_grad():
-                step_loss = float(loss.detach() * grad_accum_steps)
-                epoch_loss_sum += step_loss
+                current_real_loss = loss.item() * grad_accum_steps
+                
+                epoch_loss_sum += current_real_loss
                 steps_count += 1
 
             if step % 100 == 0 and is_master:
                 avg_loss = epoch_loss_sum / max(1, steps_count)
-                print(f"Step [{step}/{total_batches}] - Loss: {step_loss:.4f} - Avg Loss: {avg_loss:.4f}")
+                print(f"Step [{step}/{total_batches}] - Loss: {current_real_loss:.4f} - Avg Loss: {avg_loss:.4f}")
 
         avg_epoch_loss = epoch_loss_sum / max(1, steps_count)
         if is_master:
