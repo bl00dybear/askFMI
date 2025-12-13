@@ -2,49 +2,54 @@
   {
     "metadata": {
       "title": "Prezentare",
-      "date_scraped": "2025-12-13 02:00:52",
+      "date_scraped": "2025-12-13 15:50:40",
       "url": "https://fmi.unibuc.ro/prezentare/"
     },
     "text": [
-      { "type": "heading", "level": "h2", "content": "Informatii generale" },
+      { "type": "heading", "level": "h2", "content": "Scurt istoric" },
       {
         "type": "paragraph",
-        "content": "Facultatea noastra este cea mai buna dintre cele de profil din tara, fiind clasificata in categoria A in cele doua domenii principale de studiu, Matematica si Informatica. Absolventii nostri nu au nicio problema in a-si gasi locuri de munca (unii lucreaza inca din timpul studiilor) in informatica, industrie, cercetare aplicata, mediul bancar si de asigurari, invatamant de toate gradele; cei care doresc pot continua studiile in scolile doctorale din tara sau din strainatate, unde sunt acceptati usor."
+        "content": "La înființarea Universității din București, în anul 1864, prin decret al domnitorului Al. I. Cuza, s-a constituit în cadrul ei o Facultate de Științe, cu o secție de Matematică. În 1949, din Facultatea de Științe s-a desprins Facultatea de Matematică și Fizică cu secții de matematică și fizică. În 1962, secția de matematică s-a desprins și a luat ființă Facultatea de Matematică. Din 2002, aceasta se numește Facultatea de Matematică și Informatică."
+      },
+      { "type": "heading", "level": "h2", "content": "Informații generale" },
+      {
+        "type": "paragraph",
+        "content": "Facultatea noastră este cea mai bună dintre cele de profil din țară, fiind clasificată în categoria A în cele doua domenii principale de studiu, Matematică și Informatică. Absolvenții noștri nu au nicio problemă în a-și găsi locuri de muncă (unii lucrează încă din timpul studiilor) în informatică, industrie, cercetare aplicată, mediul bancar și de asigurări, învățământ de toate gradele; cei care doresc pot continua studiile în școlile doctorale din țară sau din străinătate, unde sunt acceptați usor."
       },
       {
         "type": "paragraph",
-        "content": "Urmareste un scurt video, o prezentare grafica sau rasfoieste brosura de prezentare."
+        "content": "Urmărește un scurt video, o prezentare grafică sau răsfoiește broșura de prezentare."
       },
-      { "type": "heading", "level": "h2", "content": "Oferta curriculara" },
+      { "type": "heading", "level": "h2", "content": "Ofertă curriculară" },
       {
         "type": "paragraph",
-        "content": "Pregatim studentii in doua domenii de licenta de 3 ani, un domeniu de licenta de 4 ani si mai multe specializari de master si doctorat."
+        "content": "Pregătim studenții în două domenii de licență de 3 ani, un domeniu de licență de 4 ani și mai multe specializări de master și doctorat."
       },
-      { "type": "heading", "level": "h3", "content": "Domeniul Matematica" },
+      { "type": "heading", "level": "h3", "content": "Domeniul Matematică" },
       {
         "type": "paragraph",
-        "content": "Specializari de licenta (cu incepere din al doilea an de studiu):"
+        "content": "Specializări de licență (cu începere din al doilea an de studiu):"
       },
       {
         "type": "list",
-        "items": ["Matematica", "Matematica-Informatica", "Matematici aplicate"]
+        "items": ["Matematică", "Matematică-Informatică", "Matematici aplicate"]
       },
       {
         "type": "paragraph",
-        "content": "Pentru absolventii specializarii Matematica-Informatica, exista si posibilitatea continuarii studiilor pentru a obtine licenta in informatica, prin participare la admitere si transfer intr-un an superior."
+        "content": "Pentru absolvenții specializării Matematică-Informatică, există și posibilitatea continuării studiilor pentru a obține licența în informatică, prin participare la admitere si transfer intr-un an superior."
       },
       {
         "type": "paragraph",
-        "content": "Specializarile de master respecta domeniile traditionale din matematica pura si aplicata:  Algebra, Geometry and Cryptography (in limba engleza), Advanced studies in mathematics (in limba engleza), Matematica didactica, Analiza matematica si aplicatii, Probabilitati si statistica in finante si stiinte."
+        "content": "Specializarile de master respecta domeniile traditionale din matematica pura si aplicata: Algebra, Geometry and Cryptography (în limba engleză), Advanced studies in mathematics (în limba engleză), Matematica didactică, Analiză matematică și aplicații, Probabilități și statistică în finanțe și științe."
       },
-      { "type": "heading", "level": "h3", "content": "Domeniul Informatica" },
+      { "type": "heading", "level": "h3", "content": "Domeniul Informatică" },
       {
         "type": "paragraph",
-        "content": "Are o unica specializare - Informatica - care include cursuri suport de matematica, cursuri fundamentale de informatica: structuri de date si algoritmi, limbaje de programare (C, C++, Java, C#, Haskell), baze de date (SQL, PL/SQL, Oracle), dezvoltare de aplicatii web (HTML, CSS, Java Script, XML, JSP, ASP.NET), administrare de retele (Unix, Windows) si o bogata activitate de realizarea de proiecte individuale sau in echipa."
+        "content": "Are o unica specializare – Informatică – care include cursuri suport de matematica, cursuri fundamentale de informatica: structuri de date si algoritmi, limbaje de programare (C, C++, Java, C#, Haskell), baze de date (SQL, PL/SQL, Oracle), dezvoltare de aplicatii web (HTML, CSS, Java Script, XML, JSP, ASP.NET), administrare de retele (Unix, Windows) si o bogata activitate de realizarea de proiecte individuale sau in echipa."
       },
       {
         "type": "paragraph",
-        "content": "Specializarile de master sunt orientate pe sapte directii de dezvoltare stiintifica si profesionala: Artificial intelligence (in limba engleza), Baze de date si tehnologii software, Data science (in limba engleza), Inginerie software,  Natural Language Processing (in limba engleza), Security and applied logic (in limba engleza), Sisteme distribuite."
+        "content": "Specializarile de master sunt orientate pe șapte directii de dezvoltare științifică si profesională: Artificial intelligence (în limba engleză), Baze de date şi tehnologii software, Data science (în limba engleză), Inginerie software, Natural Language Processing (în limba engleză), Security and applied logic (în limba engleză), Sisteme distribuite."
       },
       {
         "type": "heading",
@@ -53,39 +58,342 @@
       },
       {
         "type": "paragraph",
-        "content": "Are o unica specializare - Tehnologia Informatiei - cu durata de 4 ani. Programul de studiu integreaza cursuri fundamentale si de specialitate de matematica, informatica si fizica. Pachetul de cursuri urm.reste formarea unor deprinderi practice si competente de a lucra cu echipamente tehnologice complexe prin lucrari de laborator si practica de specialitate (in anul IV)."
+        "content": "Are o unica specializare – Tehnologia Informatiei – cu durata de 4 ani. Programul de studiu integreaza cursuri fundamentale si de specialitate de matematica, informatica si fizica. Pachetul de cursuri urm.reste formarea unor deprinderi practice si competente de a lucra cu echipamente tehnologice complexe prin lucrari de laborator si practica de specialitate (in anul IV)."
       },
-      { "type": "heading", "level": "h2", "content": "Invatamant la Distanta" },
+      { "type": "heading", "level": "h2", "content": "Învățământ la Distanță" },
       {
         "type": "paragraph",
-        "content": "Organizam studii de licenta ID in specializarea Informatica si programul de master IFR  Baze de date si tehnologii software."
+        "content": "Organizăm studii de licență ID în specializarea Informatică și programul de master IFR Baze de date și tehnologii software."
       },
       { "type": "heading", "level": "h2", "content": "Perspective" },
       {
         "type": "paragraph",
-        "content": "Masterul e o conditie necesara pentru a lucra in invatamantul liceal si superior sau in cercetare."
+        "content": "Masterul e o condiție necesară pentru a lucra în învățământul liceal și superior sau în cercetare."
       },
-      { "type": "heading", "level": "h2", "content": "Baza materiala" },
+      { "type": "heading", "level": "h2", "content": "Baza materială" },
       {
         "type": "paragraph",
-        "content": "Avem o biblioteca informatizata, filiala a Bibliotecii Centrale Universitare."
-      },
-      {
-        "type": "paragraph",
-        "content": "Facultatea dispune de 20 de laboratoare de calcul, dotate cu calculatoare performante si laboratoare de mecanica, analiza numerica si statistica. Cele 4 amfiteatre si doua sali de curs au dotari multimedia."
+        "content": "Avem o bibliotecă informatizată, filială a Bibliotecii Centrale Universitare."
       },
       {
         "type": "paragraph",
-        "content": "Studentii pot beneficia de burse sociale, de studiu, de merit si de performanta. Facultatea poate asigura cazare in caminele universitatii pentru jumatate din studentii din provincie."
+        "content": "Facultatea dispune de 20 de laboratoare de calcul, dotate cu calculatoare performante și laboratoare de mecanică, analiză numerică și statistică. Cele 4 amfiteatre și două săli de curs au dotări multimedia."
       },
       {
         "type": "paragraph",
-        "content": "In timpul studiilor, studentii pot beneficia de burse Erasmus in universitati din Italia, Franta, Germania, Suedia, etc."
+        "content": "Studenții pot beneficia de burse sociale, de studiu, de merit și de performanță. Facultatea poate asigura cazare în căminele universității pentru jumătate din studenții din provincie."
+      },
+      {
+        "type": "paragraph",
+        "content": "În timpul studiilor, studenții pot beneficia de burse Erasmus în universități din Italia, Franța, Germania, Suedia, etc."
       },
       { "type": "heading", "level": "h2", "content": "Prezentare video" },
       {
         "type": "paragraph",
-        "content": "Realizat de voluntarii de la Asociatia Studentilor la Matematica si Informatica."
+        "content": "Realizat de voluntarii de la Asociația Studenților la Matematică și Informatică."
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "title": "Conducerea Facultății de Matematică și Informatică",
+      "date_scraped": "2025-12-13 15:50:41",
+      "url": "https://fmi.unibuc.ro/conducere/"
+    },
+    "text": [
+      { "type": "paragraph", "content": "Informări Consiliul Facultății" },
+      {
+        "type": "paragraph",
+        "content": "Consiliul Facultății • Senat • Departamente • Centrul ID/IFR"
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Biroul de conducere al Consiliului Facultății de Matematică și Informatică"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Conf. dr. Cătălin Gherghe – decan",
+          "Lect. dr. Alexandru Amărioarei – prodecan pentru acreditări, internaționalizare,  raportări anuale",
+          "Lect. dr. Anca Dobrovăț – prodecan pentru cercetare,  relația cu mediul de afaceri, internaționalizare",
+          "Lect. dr. Ruxandra Marinescu-Ghemeci – prodecan pentru  relația cu studenții,  practică, licență",
+          "Lect. dr. Răzvan Sfetcu – prodecan pentru activitate didactică, resurse umane, relația cu mediul preuniversitar, perfectionarea profesorilor, practica"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Membrii Consiliului Facultății de Matematică și Informatică"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Prof. dr. Daniel Bulacu",
+          "Prof. dr. Cristian Cazacu",
+          "Prof. dr. Sorin Dăscalescu",
+          "Prof. dr. Liviu Dinu",
+          "Prof. dr. Florentin Ipate",
+          "Prof.dr. Radu Ionescu",
+          "Prof. dr. Ioana Leuștean",
+          "Prof. dr. Liviu Marin",
+          "Prof. dr. Andrei Păun",
+          "Prof. dr. Ionel Popescu",
+          "Prof. dr. Alin Ștefănescu",
+          "Prof. dr. Sorin Stupariu",
+          "Conf. dr. Bogdan Alexe",
+          "Conf. dr. Cătălin Gherghe",
+          "Conf.dr. Paul Irofti",
+          "Conf. dr. Marius Popescu",
+          "Conf.dr. Dumitru Stamate",
+          "Conf.dr. Marius Vlădoiu",
+          "Lect.dr. Alexandru Amărioarei",
+          "Lect.dr. Sergiu Nisioi",
+          "Lect.dr. Ștefan Popescu",
+          "Lect.dr. Miron Stanciu",
+          "Lect. dr. Florentina Suter",
+          "Stud. Silviu-Iulian Coroban,  silviu-iulian.coroban@s.unibuc.ro (Anul I licenţă Matematică și Informatică)",
+          "Stud. Andreea Ioniță, andreea.ionita1@s.unibuc.ro  (Anul II licență Matematică)",
+          "Stud. Maria-Iuliana Dăianu,  maria-iuliana.daianu@s.unibuc.ro (Anul II licență Informatică)",
+          "Stud. Ilinca-Maria Horeangă, ilinca-maria.horeanga@s.unibuc.ro (An I și II licență Calculatoare și Tehnologia Informației)",
+          "Stud. Emilia-Larisa Dumitrache, emilia-larisa.dumitrache@s.unibuc.ro  (Anul III licență Matematică)",
+          "Stud. Matei-Octavian Andrei, matei-octavian.andrei@s.unibuc.ro (Anul III licență Informatică)",
+          "Stud. Alexandru Cojoacă, alexandru.cojoaca@s.unibuc.ro (Anii III și IV licență Calculatoare și Tehnologia Informației )",
+          "Stud. Evelyn Andreea Băcioiu, evelyn-andreea.bacioiu@s.unibuc.ro (Toate ciclurile de studii – licenţă, master, doctorat,  cursuri de zi şi ID/IFR)"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Reprezentanții Facultății de Matematică și Informatică în Senatul Universității din București"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Prof. dr. Liviu Dinu",
+          "Prof. dr. Ioana Leuștean",
+          "Prof. dr. Andrei Păun",
+          "Prof.dr. Alexandru Popa",
+          "Prof.dr. Ionel Popescu",
+          "Conf. dr.  Cătălin Gherghe",
+          "Conf.dr. Paul Irofti",
+          "Stud. Roxana Asavei, roxana-georgiana.asavei@s.unibuc.ro (Anul III Informatică)",
+          "Stud. Miu Fabian, georgian-fabian.miu@s.unibuc.ro (Anul II Informatică)"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Directori de departament"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Departamentul de Matematică: Prof. dr. Ionel Popescu",
+          "Departamentul de Informatică: Prof. dr. Alin Ștefănescu"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Membrii Consiliului Departamentului de Matematică"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Prof.dr. Marian Aprodu",
+          "Prof.dr. Sorin Dăscălescu",
+          "Prof.dr. Liviu Marin",
+          "Prof.dr. Ionel Popescu",
+          "Prof.dr. Liviu Ornea"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Membrii Consiliului Departamentului de Informatică"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Prof. dr. Florentin Ipate",
+          "Prof. dr. Ioana Leuștean",
+          "Prof. dr. Alin Ștefănescu",
+          "Conf. dr. Bogdan Alexe",
+          "Conf.dr. Paul Irofti",
+          "Conf. dr. Marius Popescu",
+          "Lect.dr. Sergiu Nisioi"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "Coordonator Centru ID/IFR"
+      },
+      { "type": "paragraph", "content": "Lect. dr. Florentina Suter" },
+      {
+        "type": "paragraph",
+        "content": "Conducerea Facultății de Matematică și Informatică 2019-2023"
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "title": "Secretariat",
+      "date_scraped": "2025-12-13 15:50:42",
+      "url": "https://fmi.unibuc.ro/secretariat/"
+    },
+    "text": [
+      {
+        "type": "paragraph",
+        "content": "Adresă de e-mail generală pentru secretariat: secretariat@fmi.unibuc.ro"
+      },
+      { "type": "heading", "level": "h4", "content": "Secretar șef" },
+      { "type": "paragraph", "content": "COTENEANU Evelina" },
+      {
+        "type": "paragraph",
+        "content": "Email: evelina@fmi.unibuc.ro Telefon: 021 305 3847"
+      },
+      {
+        "type": "paragraph",
+        "content": "Secretar, Anul III 2025-2026, IF, studii universitare de licență, Domeniile: Matematică și Informatică, Anul I 2025-2026, programul de master Inginerie Software, IF."
+      },
+      { "type": "paragraph", "content": "COSTEA Mihaela" },
+      {
+        "type": "paragraph",
+        "content": "Email: mihaela.costea@fmi.unibuc.ro Telefon: 021 305 3856"
+      },
+      { "type": "paragraph", "content": "IACOB Iulia" },
+      {
+        "type": "paragraph",
+        "content": "Email: iulia.iacob@fmi.unibuc.ro Telefon: 021 305 3855"
+      },
+      {
+        "type": "paragraph",
+        "content": "Secretar, Anul II 2025-2026, IF, studii universitare de licență, Domeniile: Matematică și Informatică, Anul II 2025-2026, IF, studii universitare de master, IF, Domeniul Matematică"
+      },
+      { "type": "paragraph", "content": "IONESCU Larisa – Mihaela" },
+      {
+        "type": "paragraph",
+        "content": "Email: larisa-mihaela.ionescu@fmi.unibuc.ro Telefon: 021 305 3853"
+      },
+      { "type": "paragraph", "content": "BUCĂTARU Anca" },
+      {
+        "type": "paragraph",
+        "content": "Email: anca.bucataru@fmi.unibuc.ro Telefon: 021 305 3854"
+      },
+      {
+        "type": "paragraph",
+        "content": "Secretar, studii universitare de licență, ID, (toți anii); Doctorat toți anii), Anii I și II, 2025-2026, programele de master: Baze de Date și Tehnologii Software, IF și IFR; Anul II 2025-2026, programul de master Inginerie Software, IF; studenți străini ERASMUS."
+      },
+      { "type": "paragraph", "content": "BADEA Felicia" },
+      {
+        "type": "paragraph",
+        "content": "Email: felicia.badea@fmi.unibuc.ro Telefon: 021 305 3858"
+      },
+      { "type": "paragraph", "content": "OSTACIUC Nicoleta" },
+      {
+        "type": "paragraph",
+        "content": "Email: nicoleta.ostaciuc@fmi.unibuc.ro Telefon: 021 305 3857"
+      },
+      {
+        "type": "paragraph",
+        "content": "Termenul legal de soluționare a cererilor este de 30 zile."
+      },
+      { "type": "heading", "level": "h2", "content": "Programul cu publicul" },
+      {
+        "type": "list",
+        "items": [
+          "LUNI: 12:00 – 14:00",
+          "MARȚI: 12:00 – 14:00",
+          "MIERCURI: 12:00 – 14:00",
+          "JOI: 12:00 – 14:00",
+          "VINERI: 10:00 – 12:00"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": "Începând cu data de 19.10.2022, secretariatul FMI nu va mai folosi platforma HelpDesk. Comunicarea cu secretariatul se va face:"
+      },
+      {
+        "type": "list",
+        "items": [
+          "prin email, pe adresele instituționale @fmi.unibuc.ro,",
+          "fizic, în timpul programului cu publicul."
+        ]
+      }
+    ]
+  },
+  {
+    "metadata": {
+      "title": "Casierie / Decont STB",
+      "date_scraped": "2025-12-13 15:50:44",
+      "url": "https://fmi.unibuc.ro/casierie/"
+    },
+    "text": [
+      {
+        "type": "paragraph",
+        "content": "Începând de miercuri 3.09.2025 Casieria FMI se găsește la sala 207, et. 2, Politehnica Business Tower (Bulevardul Iuliu Maniu, Nr. 15 G)."
+      },
+      {
+        "type": "paragraph",
+        "content": "e-mail: casierie@fmi.unibuc.ro tel.: 0213053872 Program: luni-vineri 9-19"
+      },
+      { "type": "paragraph", "content": "Regulament decont STB (link)" },
+      {
+        "type": "paragraph",
+        "content": "Documentele necesare pentru decont se depun la biroul laboranților / casierie, sala 207 (etajul 2, Politehnica Tower), pe toată durata anului universitar (nu există o dată anume pentru decont)."
+      },
+      {
+        "type": "paragraph",
+        "content": "Decontul STB se face de către laboranți, cu atribuții tehnice în asigurarea funcționării laboratoarelor facultății și oferirii de suport tehnic pentru profesori. Este posibil ca uneori să lipsim din birou, reparând ceva prin facultate… și urmând să revenim la birou. Pentru a veni în sprijinul studenților nu am vrut să fixăm, ca alte facultăți, doar anumite zile din lună sau doar un interval orar anume pentru decont, ci am încercat să maximizăm intervalul orar tocmai pentru a oferi flexibilitate."
+      },
+      {
+        "type": "paragraph",
+        "content": "Chitanțele pentru decont se depun doar după expirarea valabilității abonamentului, nu când încă abonamentul este valabil/activ! Chitanțele încă active le reținem la Casierie urmând să le dăm mai departe, la Rectorat, pentru decont, după expirare."
+      },
+      {
+        "type": "paragraph",
+        "content": "Decontul STB se face direct pe contul bancar, nu cash."
+      },
+      {
+        "type": "heading",
+        "level": "h4",
+        "content": "CUM FUNCȚIONEAZĂ DECONTUL STB, pe scurt:"
+      },
+      {
+        "type": "list",
+        "items": [
+          "Documentele pentru decont se depun la Casieria FMI.",
+          "Noi verificăm documentele depuse și facem un tabel centralizator pentru decont.",
+          "O dată pe lună, în jurul datei de 1 a fiecărei luni, ducem documentele la Rectorat unde sunt verificate încă o dată și confruntate cu tabelul centralizator de la punctul 2 (de mai sus).",
+          "Când totul este în regulă, tabelul centralizator se trimite la Serviciul Social/Burse (de la Grozăvești) care operează deconturile (plățile)."
+        ]
+      },
+      { "type": "heading", "level": "h4", "content": "DOCUMENTE NECESARE:" },
+      {
+        "type": "list",
+        "items": [
+          "Carnetul de student sau legitimația de transport (vizat(ă) de la secretariat pe anul în curs);",
+          "Cardul (fizic) STB în copie și/sau original (copia se păstrează pentru decont);– pentru abonamentele obținute din aplicații (YouthTB / 24pay) în locul cardului se prezintă codul QR, care reprezintă abonamentul; se poate trimite și pe e-mail; *",
+          "Copie CI (buletin), necesară pentru transferul bancar;",
+          "Bonul fiscal de achizitionare a abonamentului, în original (după expirarea abonamentului). Seria cardului STB trebuie să corespundă cu seria ce apare pe bonul fiscal;– pentru abonamentele obținute din aplicații se prezintă chitanța primită pe e-mail (ex. “payment_attachment.pdf” în cazul YouthTB); aceasta se poate trimite și prin e-mail; *",
+          "Extrasul de cont (contul IBAN) al studentului (copie sau original), necesar doar la prima depunere sau dacă se modifică banca sau contul;",
+          "Consimțământul GDPR (link) privind prelucrarea datelor cu caracter personal în vederea decontării (se depune o singură dată, la prima decontare);",
+          "Semnatura pe lista nominală"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": "* Pentru aplicațiile YouthTB / 24pay, copia cardului și chitanța sunt codul QR și dovada plății/chitanța primite pe e-mail. Puteți face forward acestui e-mail pe adresa casierie@fmi.unibuc.ro urmând să aduceți fizic restul documentelor (C.I., carnet/legitimație de student)."
+      },
+      {
+        "type": "paragraph",
+        "content": "Se decontează doar abonamentele studenților înmatriculați la învățământ cu frecvență (și la buget și la taxă) în vârstă de până la 30 de ani (conform art. 1 din regulament)."
+      },
+      {
+        "type": "paragraph",
+        "content": "Abonamentele se decontează pe parcursul anului universitar curent și nu mai târziu de sfârșitul anului calendaristic, pentru anul universitar precedent. Adică, până cel târziu decembrie 2025 se pot deconta toate chitanțele din urmă, începând cu 1 octombrie 2024. După 1 ianuarie 2026 se vor putea deconta doar chitanțele de după 1 octombrie 2025."
       }
     ]
   }
