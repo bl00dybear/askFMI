@@ -1,10 +1,3 @@
-"""
-Construiește un corpus român JSONL {"text": "..."} fără OSCAR.
-Rulează: python datasetMixScript.py --total 80000 --out ro_mix.jsonl
-Surse folosite (se sar automat dacă lipsesc):
-  mc4, wikimedia/wikipedia, cc100, europarl, jrc_acquis
-"""
-
 import os, re, json, random, hashlib, argparse, unicodedata
 from pathlib import Path
 from datasets import load_dataset
@@ -70,7 +63,7 @@ def load_source(name: str):
         print(f"[WARN] Sursa {name} indisponibilă: {e}")
     return None, None
 
-USE_LANGID = False  # dezactivează langid pentru viteză
+USE_LANGID = False 
 MAX_PARAS_PER_ARTICLE = 8
 
 def is_ro(t: str) -> bool:
@@ -130,7 +123,6 @@ def build(total: int, ratios: dict):
     all_text = []
     for k, cnt in per.items():
         all_text.extend(sample(k, cnt))
-    # Dedup global
     seen, final = set(), []
     for t in all_text:
         h = sha1(t)
