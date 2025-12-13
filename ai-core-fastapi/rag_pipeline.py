@@ -12,12 +12,11 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 warnings.filterwarnings("ignore")
 
-MODEL_DIR = "./model/merged_model"
+MODEL_DIR = "/home/ASUS/Nemira-LLM/model/romistral_model"
 DATA_FOLDER = "./data_facultate" 
 DB_PATH = "./chroma_db_parent"
 QUANTIZATION = "4bit"
 DEVICE_EMBEDDINGS = "cuda" 
-_RAG_STATE = {"retriever": None, "pipe": None}
 
 def get_bnb_config():
     if QUANTIZATION == "4bit":
@@ -29,12 +28,12 @@ def get_bnb_config():
 
 def load_generation_pipeline():
     print(f"Loading Mistral from {MODEL_DIR}...")
-    tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR, use_fast=True)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_DIR, use_fast=True, local_files_only=True)
     if tokenizer.pad_token is None: tokenizer.pad_token = tokenizer.eos_token
     
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_DIR, low_cpu_mem_usage=True, device_map="auto",
-        quantization_config=get_bnb_config()
+        quantization_config=get_bnb_config(), local_files_only=True
     )
 
     return pipeline(
@@ -86,47 +85,47 @@ def index_documents(retriever):
     retriever.add_documents(docs, ids=None)
     print("Indexing complete.")
 
-
-def init_rag(index_if_empty: bool = True):
-    if _RAG_STATE["retriever"] is None:
+def init_rag():
+    try:
         retriever = get_retriever()
-        # Dacă directorul Chroma e gol, indexează
-        try:
-            has_db = os.path.isdir(DB_PATH) and any(os.scandir(DB_PATH))
-        except Exception:
-            has_db = False
-        if index_if_empty and not has_db:
-            index_documents(retriever)
-        _RAG_STATE["retriever"] = retriever
-    if _RAG_STATE["pipe"] is None:
-        _RAG_STATE["pipe"] = load_generation_pipeline()
-
-def query_rag(query: str) -> str:
-    init_rag(index_if_empty=False)
-    retriever = _RAG_STATE["retriever"]
-    pipe = _RAG_STATE["pipe"]
-
-    try:
-        relevant_docs = retriever.invoke(query)
+        index_documents(retriever)
+        pipe = load_generation_pipeline()
     except Exception as e:
-        return f"Eroare la retrieval: {e}"
+        print(f"Error init: {e}")
+        return None, None
 
+    print("\nSystem Ready (Parent Document Retrieval). Type 'exit' to quit.\n")
+    return retriever, pipe
+
+def query_rag(query,retriever,pipe):
+    if query.lower() in ["exit", "quit"]:
+        return
+        
+    relevant_docs = retriever.invoke(query)
+    
+    print(f"\n--- Am găsit {len(relevant_docs)} documente relevante ---")
     best_doc = relevant_docs[0] if relevant_docs else None
+    
     if not best_doc:
-        return "Nu am găsit context relevant."
-
+        print("Nu am găsit nimic relevant.")
+        return
+        
+    print(f"Sursă identificată: {best_doc.metadata.get('source', 'Unknown')}")
+    
     context_text = best_doc.page_content
-    source = best_doc.metadata.get('source', 'Unknown')
+    
+    prompt = f"""[INST] Ești un asistent universitar.
+Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.
 
-    prompt = f"""[INST] Ești un asistent universitar.\nFolosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.\n\nCONTEXT:\n{context_text}\n\nÎNTREBARE: {query}\n\nRăspuns în română: [/INST]"""
+CONTEXT:
+{context_text}
 
-    try:
-        out = pipe(prompt, return_full_text=False)
-        return out[0]["generated_text"]
-    except Exception as e:
-        return f"Eroare la generare: {e}"
+ÎNTREBARE: {query}
 
+Răspuns în română: [/INST]"""
 
+    output = pipe(prompt)
+    print(f"\nRăspuns:\n{output[0]['generated_text']}\n")
 
 def main():
     try:
@@ -156,7 +155,15 @@ def main():
         
         context_text = best_doc.page_content
         
-        prompt = f"""[INST] Ești un asistent universitar.\nFolosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.\n\nCONTEXT:\n{context_text}\n\nÎNTREBARE: {query}\n\nRăspuns în română: [/INST]"""
+        prompt = f"""[INST] Ești un asistent universitar.
+Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.
+
+CONTEXT:
+{context_text}
+
+ÎNTREBARE: {query}
+
+Răspuns în română: [/INST]"""
 
         output = pipe(prompt)
         print(f"\nRăspuns:\n{output[0]['generated_text']}\n")
