@@ -18,9 +18,12 @@ class SecretarySpider(scrapy.Spider):
         "https://fmi.unibuc.ro/prezentare/",
         # "https://fmi.unibuc.ro/concurs-mateinfoub-2025/",
         # "https://fmi.unibuc.ro/admitere/",
-        "https://fmi.unibuc.ro/conducere/",
-        "https://fmi.unibuc.ro/secretariat/",
-        "https://fmi.unibuc.ro/casierie/",
+        # "https://fmi.unibuc.ro/finalizare-studii/",
+        # "https://fmi.unibuc.ro/orar/",
+        # "https://fmi.unibuc.ro/conducere/",
+        # "https://fmi.unibuc.ro/secretariat/",
+        # "https://fmi.unibuc.ro/casierie/",
+        # "https://fmi.unibuc.ro/regulamente/"
     ]
 
     IGNORED_EXTENSIONS = [
@@ -32,6 +35,8 @@ class SecretarySpider(scrapy.Spider):
         'facebook.com', 'instagram.com', 'linkedin.com', 'youtube.com',
         'twitter.com', 'old.fmi.unibuc.ro', 'prezentare/camine', 
         'prezentare/schite/', 'conducerea-facultatii-2019-2023/',
+        'anunturi-mateinfoub/', 'noutati/', 'planuri-de-invatamant/',
+        'https://admitere.fmi.unibuc.ro', 'cazare/',
         'mailto:', 'tel:'
     ]
 
