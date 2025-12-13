@@ -1,11 +1,19 @@
-from rag_pipeline import query_rag, init_rag
+from fastapi import FastAPI, Body
+from pydantic import BaseModel
+from rag_pipeline import init_rag, query_rag
 
+app = FastAPI()
+retriever = None
+pipe = None
 
-def main():
-    retriever,pipe = init_rag()
+class QueryRequest(BaseModel):
+    query: str
 
-    print(query_rag("Care este programul de la secretariat ?", retriever, pipe))
+@app.on_event("startup")
+def startup():
+    global retriever, pipe
+    retriever, pipe = init_rag()
 
-
-if __name__ == "__main__":
-    main()
+@app.post("/query")
+def query_endpoint(payload: QueryRequest):
+    return {"answer": query_rag(payload.query, retriever, pipe)}
