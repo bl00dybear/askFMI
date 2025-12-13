@@ -1,0 +1,92 @@
+[
+  {
+    "metadata": {
+      "title": "Prezentare",
+      "date_scraped": "2025-12-13 02:00:52",
+      "url": "https://fmi.unibuc.ro/prezentare/"
+    },
+    "text": [
+      { "type": "heading", "level": "h2", "content": "Informatii generale" },
+      {
+        "type": "paragraph",
+        "content": "Facultatea noastra este cea mai buna dintre cele de profil din tara, fiind clasificata in categoria A in cele doua domenii principale de studiu, Matematica si Informatica. Absolventii nostri nu au nicio problema in a-si gasi locuri de munca (unii lucreaza inca din timpul studiilor) in informatica, industrie, cercetare aplicata, mediul bancar si de asigurari, invatamant de toate gradele; cei care doresc pot continua studiile in scolile doctorale din tara sau din strainatate, unde sunt acceptati usor."
+      },
+      {
+        "type": "paragraph",
+        "content": "Urmareste un scurt video, o prezentare grafica sau rasfoieste brosura de prezentare."
+      },
+      { "type": "heading", "level": "h2", "content": "Oferta curriculara" },
+      {
+        "type": "paragraph",
+        "content": "Pregatim studentii in doua domenii de licenta de 3 ani, un domeniu de licenta de 4 ani si mai multe specializari de master si doctorat."
+      },
+      { "type": "heading", "level": "h3", "content": "Domeniul Matematica" },
+      {
+        "type": "paragraph",
+        "content": "Specializari de licenta (cu incepere din al doilea an de studiu):"
+      },
+      {
+        "type": "list",
+        "items": ["Matematica", "Matematica-Informatica", "Matematici aplicate"]
+      },
+      {
+        "type": "paragraph",
+        "content": "Pentru absolventii specializarii Matematica-Informatica, exista si posibilitatea continuarii studiilor pentru a obtine licenta in informatica, prin participare la admitere si transfer intr-un an superior."
+      },
+      {
+        "type": "paragraph",
+        "content": "Specializarile de master respecta domeniile traditionale din matematica pura si aplicata:  Algebra, Geometry and Cryptography (in limba engleza), Advanced studies in mathematics (in limba engleza), Matematica didactica, Analiza matematica si aplicatii, Probabilitati si statistica in finante si stiinte."
+      },
+      { "type": "heading", "level": "h3", "content": "Domeniul Informatica" },
+      {
+        "type": "paragraph",
+        "content": "Are o unica specializare - Informatica - care include cursuri suport de matematica, cursuri fundamentale de informatica: structuri de date si algoritmi, limbaje de programare (C, C++, Java, C#, Haskell), baze de date (SQL, PL/SQL, Oracle), dezvoltare de aplicatii web (HTML, CSS, Java Script, XML, JSP, ASP.NET), administrare de retele (Unix, Windows) si o bogata activitate de realizarea de proiecte individuale sau in echipa."
+      },
+      {
+        "type": "paragraph",
+        "content": "Specializarile de master sunt orientate pe sapte directii de dezvoltare stiintifica si profesionala: Artificial intelligence (in limba engleza), Baze de date si tehnologii software, Data science (in limba engleza), Inginerie software,  Natural Language Processing (in limba engleza), Security and applied logic (in limba engleza), Sisteme distribuite."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "content": "Domeniul Calculatoare si Tehnologia Informatiei"
+      },
+      {
+        "type": "paragraph",
+        "content": "Are o unica specializare - Tehnologia Informatiei - cu durata de 4 ani. Programul de studiu integreaza cursuri fundamentale si de specialitate de matematica, informatica si fizica. Pachetul de cursuri urm.reste formarea unor deprinderi practice si competente de a lucra cu echipamente tehnologice complexe prin lucrari de laborator si practica de specialitate (in anul IV)."
+      },
+      { "type": "heading", "level": "h2", "content": "Invatamant la Distanta" },
+      {
+        "type": "paragraph",
+        "content": "Organizam studii de licenta ID in specializarea Informatica si programul de master IFR  Baze de date si tehnologii software."
+      },
+      { "type": "heading", "level": "h2", "content": "Perspective" },
+      {
+        "type": "paragraph",
+        "content": "Masterul e o conditie necesara pentru a lucra in invatamantul liceal si superior sau in cercetare."
+      },
+      { "type": "heading", "level": "h2", "content": "Baza materiala" },
+      {
+        "type": "paragraph",
+        "content": "Avem o biblioteca informatizata, filiala a Bibliotecii Centrale Universitare."
+      },
+      {
+        "type": "paragraph",
+        "content": "Facultatea dispune de 20 de laboratoare de calcul, dotate cu calculatoare performante si laboratoare de mecanica, analiza numerica si statistica. Cele 4 amfiteatre si doua sali de curs au dotari multimedia."
+      },
+      {
+        "type": "paragraph",
+        "content": "Studentii pot beneficia de burse sociale, de studiu, de merit si de performanta. Facultatea poate asigura cazare in caminele universitatii pentru jumatate din studentii din provincie."
+      },
+      {
+        "type": "paragraph",
+        "content": "In timpul studiilor, studentii pot beneficia de burse Erasmus in universitati din Italia, Franta, Germania, Suedia, etc."
+      },
+      { "type": "heading", "level": "h2", "content": "Prezentare video" },
+      {
+        "type": "paragraph",
+        "content": "Realizat de voluntarii de la Asociatia Studentilor la Matematica si Informatica."
+      }
+    ]
+  }
+]
