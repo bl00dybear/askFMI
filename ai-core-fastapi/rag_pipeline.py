@@ -17,6 +17,7 @@ DATA_FOLDER = "./data_facultate"
 DB_PATH = "./chroma_db_parent"
 QUANTIZATION = "4bit"
 DEVICE_EMBEDDINGS = "cuda" 
+_RAG_STATE = {"retriever": None, "pipe": None}
 
 def get_bnb_config():
     if QUANTIZATION == "4bit":
@@ -85,6 +86,48 @@ def index_documents(retriever):
     retriever.add_documents(docs, ids=None)
     print("Indexing complete.")
 
+
+def init_rag(index_if_empty: bool = True):
+    if _RAG_STATE["retriever"] is None:
+        retriever = get_retriever()
+        # Dacă directorul Chroma e gol, indexează
+        try:
+            has_db = os.path.isdir(DB_PATH) and any(os.scandir(DB_PATH))
+        except Exception:
+            has_db = False
+        if index_if_empty and not has_db:
+            index_documents(retriever)
+        _RAG_STATE["retriever"] = retriever
+    if _RAG_STATE["pipe"] is None:
+        _RAG_STATE["pipe"] = load_generation_pipeline()
+
+def query_rag(query: str) -> str:
+    init_rag(index_if_empty=False)
+    retriever = _RAG_STATE["retriever"]
+    pipe = _RAG_STATE["pipe"]
+
+    try:
+        relevant_docs = retriever.invoke(query)
+    except Exception as e:
+        return f"Eroare la retrieval: {e}"
+
+    best_doc = relevant_docs[0] if relevant_docs else None
+    if not best_doc:
+        return "Nu am găsit context relevant."
+
+    context_text = best_doc.page_content
+    source = best_doc.metadata.get('source', 'Unknown')
+
+    prompt = f"""[INST] Ești un asistent universitar.\nFolosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.\n\nCONTEXT:\n{context_text}\n\nÎNTREBARE: {query}\n\nRăspuns în română: [/INST]"""
+
+    try:
+        out = pipe(prompt, return_full_text=False)
+        return out[0]["generated_text"]
+    except Exception as e:
+        return f"Eroare la generare: {e}"
+
+
+
 def main():
     try:
         retriever = get_retriever()
@@ -113,15 +156,7 @@ def main():
         
         context_text = best_doc.page_content
         
-        prompt = f"""[INST] Ești un asistent universitar.
-Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.
-
-CONTEXT:
-{context_text}
-
-ÎNTREBARE: {query}
-
-Răspuns în română: [/INST]"""
+        prompt = f"""[INST] Ești un asistent universitar.\nFolosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.\n\nCONTEXT:\n{context_text}\n\nÎNTREBARE: {query}\n\nRăspuns în română: [/INST]"""
 
         output = pipe(prompt)
         print(f"\nRăspuns:\n{output[0]['generated_text']}\n")
