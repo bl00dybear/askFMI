@@ -3,7 +3,7 @@ import os
 
 def convert_json_to_txt(input_file, output_file):
     if not os.path.exists(input_file):
-        print(f"Error: File {input_file} not found.")
+        print(f"Error: File not found {input_file}.")
         return
 
     try:
@@ -16,13 +16,12 @@ def convert_json_to_txt(input_file, output_file):
                 meta = entry.get('metadata', {})
                 title = meta.get('title', 'Fără Titlu')
                 url = meta.get('url', 'N/A')
-                date = meta.get('date_scraped', 'N/A')
+                date = str(meta.get('date_scraped', 'N/A'))
 
                 f_out.write(f"##### {title} #####\n")
-                
-                f_out.write(f"Sursa: {url}\n")
+                f_out.write(f"Sursa URL: {url}\n")
                 f_out.write(f"Data accesării: {date}\n")
-                f_out.write("\n")
+                f_out.write("-" * 20 + "\n")
 
                 content_list = entry.get('text', [])
                 
@@ -31,7 +30,7 @@ def convert_json_to_txt(input_file, output_file):
                     content = block.get('content', '')
 
                     if block_type == 'heading':
-                        f_out.write(f"\n----- {content} -----\n")
+                        f_out.write(f"\n[SECȚIUNE: {content}]\n")
                     
                     elif block_type == 'paragraph':
                         if content:
@@ -40,17 +39,24 @@ def convert_json_to_txt(input_file, output_file):
                     elif block_type == 'list':
                         items = block.get('items', [])
                         for item in items:
-                            f_out.write(f"- {item}\n")
+                            f_out.write(f"  - {item}\n")
                         f_out.write("\n")
 
-                f_out.write("\n" + "="*40 + "\n\n")
+                    elif block_type == 'pdf_page':
+                        page_num = block.get('page_number', '?')
+                        f_out.write(f"\n--- Pagina {page_num} ---\n")
+                        if content:
+                            f_out.write(f"{content}\n")
 
-        print(f"Success! Data is stored in '{output_file}'.")
+                f_out.write("\n" + "="*50 + "\n\n")
+
+        print(f"Success! Data saved in '{output_file}'.")
 
     except json.JSONDecodeError:
-        print("Error: json file is not a valid format")
+        print("Error: JSON file format is not valid.")
     except Exception as e:
         print(f"Unexpected error: {e}")
+
 
 if __name__ == "__main__":
     input_name = 'output.json'
