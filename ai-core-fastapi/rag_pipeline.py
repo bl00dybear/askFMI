@@ -90,12 +90,8 @@ def index_documents(retriever):
         return
 
     print(f"Am găsit {len(docs)} documente. Încep indexarea în batch-uri...")
-
-    # --- AICI E SCHIMBAREA ---
-    # ChromaDB are o limită de ~5000 vectori per insert.
-    # Noi avem 14000+. Așa că le băgăm pe rând.
     
-    batch_size = 50  # Luăm câte 50 de fișiere odată (asta va genera cam 2000-3000 chunks, deci e safe)
+    batch_size = 50  
     total_docs = len(docs)
     
     for i in range(0, total_docs, batch_size):
@@ -110,7 +106,7 @@ def index_documents(retriever):
             # Putem continua cu următorul batch chiar dacă unul crapă
             continue
 
-    print("✅ Indexing complete. Toate batch-urile au fost procesate.")
+    print("Indexing complete. Toate batch-urile au fost procesate.")
 
 def init_rag():
     try:
