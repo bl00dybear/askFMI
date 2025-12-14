@@ -2,6 +2,7 @@ import sys
 import torch
 import os
 import warnings
+import shutil
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig, pipeline
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
@@ -43,6 +44,13 @@ def load_generation_pipeline():
     )
 
 def get_retriever():
+    if os.path.exists(DB_PATH):
+        print("Se sterge vechea baza de date")
+        try:
+            shutil.rmtree(DB_PATH)
+        except Exception as e:
+            print(f"Warning la stergere DB: {e}")
+
     embeddings = HuggingFaceEmbeddings(
         model_name="intfloat/multilingual-e5-large",
         model_kwargs={'device': DEVICE_EMBEDDINGS}
@@ -71,7 +79,7 @@ def index_documents(retriever):
     print(f"Loading files from {DATA_FOLDER}...")
     if not os.path.exists(DATA_FOLDER):
         os.makedirs(DATA_FOLDER)
-        print(f"Creat folder {DATA_FOLDER}. Pune fișierele .txt acolo!")
+        print(f"Eroare: Folderul {DATA_FOLDER} nu exista sau e gol!")
         return
 
     loader = DirectoryLoader(DATA_FOLDER, glob="**/*.txt", loader_cls=TextLoader)
@@ -81,9 +89,28 @@ def index_documents(retriever):
         print("Folderul e gol. Nu am ce să indexez.")
         return
 
-    print(f"Indexing {len(docs)} documents... (Creating Parent-Child links)")
-    retriever.add_documents(docs, ids=None)
-    print("Indexing complete.")
+    print(f"Am găsit {len(docs)} documente. Încep indexarea în batch-uri...")
+
+    # --- AICI E SCHIMBAREA ---
+    # ChromaDB are o limită de ~5000 vectori per insert.
+    # Noi avem 14000+. Așa că le băgăm pe rând.
+    
+    batch_size = 50  # Luăm câte 50 de fișiere odată (asta va genera cam 2000-3000 chunks, deci e safe)
+    total_docs = len(docs)
+    
+    for i in range(0, total_docs, batch_size):
+        # Facem o felie (slice) din lista de documente
+        batch_docs = docs[i : i + batch_size]
+        
+        print(f"Processing batch {i} -> {min(i + batch_size, total_docs)} din {total_docs}...")
+        try:
+            retriever.add_documents(batch_docs, ids=None)
+        except Exception as e:
+            print(f"Eroare la batch-ul {i}: {e}")
+            # Putem continua cu următorul batch chiar dacă unul crapă
+            continue
+
+    print("✅ Indexing complete. Toate batch-urile au fost procesate.")
 
 def init_rag():
     try:
@@ -97,25 +124,24 @@ def init_rag():
     print("\nSystem Ready (Parent Document Retrieval). Type 'exit' to quit.\n")
     return retriever, pipe
 
-def query_rag(query,retriever,pipe):
-    if query.lower() in ["exit", "quit"]:
-        return
-        
+def query_rag(query, retriever, pipe):
+    if not query:
+        return "Te rog să introduci o întrebare."
+
     relevant_docs = retriever.invoke(query)
     
-    print(f"\n--- Am găsit {len(relevant_docs)} documente relevante ---")
     best_doc = relevant_docs[0] if relevant_docs else None
     
     if not best_doc:
-        print("Nu am găsit nimic relevant.")
-        return
+        print("Nu am găsit context relevant.")
+        return "Nu am găsit informații relevante în documentele mele despre acest subiect."
         
-    print(f"Sursă identificată: {best_doc.metadata.get('source', 'Unknown')}")
+    print(f"[DEBUG] Sursă identificată: {best_doc.metadata.get('source', 'Unknown')}")
     
     context_text = best_doc.page_content
     
-    prompt = f"""[INST] Ești un asistent universitar.
-Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.
+    prompt = f"""[INST] Ești un asistent universitar din cadrul Facultatii de Matematica si Informatica (FMI).
+Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde la întrebare.
 
 CONTEXT:
 {context_text}
@@ -125,48 +151,21 @@ CONTEXT:
 Răspuns în română: [/INST]"""
 
     output = pipe(prompt)
-    print(f"\nRăspuns:\n{output[0]['generated_text']}\n")
+    generated_text = output[0]['generated_text']
+    
+    print(f"\nRăspuns:\n{generated_text}\n")
+    
+    return generated_text
 
 def main():
-    try:
-        retriever = get_retriever()
-        index_documents(retriever)
-        pipe = load_generation_pipeline()
-    except Exception as e:
-        print(f"Error init: {e}")
+    retriever, pipe = init_rag()
+    if not retriever or not pipe:
         return
 
-    print("\nSystem Ready (Parent Document Retrieval). Type 'exit' to quit.\n")
-    
     while True:
         query = input(">> ")
         if query.lower() in ["exit", "quit"]: break
-        
-        relevant_docs = retriever.invoke(query)
-        
-        print(f"\n--- Am găsit {len(relevant_docs)} documente relevante ---")
-        best_doc = relevant_docs[0] if relevant_docs else None
-        
-        if not best_doc:
-            print("Nu am găsit nimic relevant.")
-            continue
-            
-        print(f"Sursă identificată: {best_doc.metadata.get('source', 'Unknown')}")
-        
-        context_text = best_doc.page_content
-        
-        prompt = f"""[INST] Ești un asistent universitar.
-Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde.
-
-CONTEXT:
-{context_text}
-
-ÎNTREBARE: {query}
-
-Răspuns în română: [/INST]"""
-
-        output = pipe(prompt)
-        print(f"\nRăspuns:\n{output[0]['generated_text']}\n")
+        query_rag(query, retriever, pipe)
 
 if __name__ == "__main__":
     main()

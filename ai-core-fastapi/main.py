@@ -1,8 +1,10 @@
 from fastapi import FastAPI, Body
 from pydantic import BaseModel
 from rag_pipeline import init_rag, query_rag
+import uvicorn
 
 app = FastAPI()
+
 retriever = None
 pipe = None
 
@@ -16,4 +18,11 @@ def startup():
 
 @app.post("/query")
 def query_endpoint(payload: QueryRequest):
-    return {"answer": query_rag(payload.query, retriever, pipe)}
+    if not retriever or not pipe:
+        return {"answer": "Serverul nu este inițializat corect."}
+    
+    raspuns = query_rag(payload.query, retriever, pipe)
+    return {"answer": raspuns}
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
