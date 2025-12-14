@@ -1,3 +1,11 @@
+ft-env
+ai-core-fastapi/finetuning-data
+ai-core-fastapi/model
+ai-core-fastapi/__pycache__
+ai-core-fastapi/chroma_db_parent
+ai-core-fastapi/chroma_db_store
+ai-core-fastapi/data_facultate
+ai-core-fastapi/docstore_parent
 # Java
 *.class
 *.jar
