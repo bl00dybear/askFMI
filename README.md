@@ -82,6 +82,16 @@ The "askFMI" system is engineered as a **distributed, microservice-based applica
 | **Database** | Vector Store                            |                    |            | High-speed semantic search index                       |
 | **LLM Host** | Inference Engine                        | Azure T4 TPU       |            | Large Language Model serving                           |
 
+## Team Description
+
+| Name | Responsability Area | Details and Technologies | 
+| :--- | :--- | :--- | 
+| **Mihail Cosor** | Backend Development | Implementing API logic using Spring Boot (Authentication, Conversation History, Sending Queries). | 
+| **Andrei Cristian** | Data Ingestion Pipeline (Crawler) & Frontend | Python developing for the web crawler and creating the user interface using React. | 
+| **Sebastian Sincari** | AI Core & MLOps | Contributing to RAG logic, initializing the workspace for LLM hosting, deployment and LLM monitoring (Azure/GCP). | 
+| **Gheorghe Bogdan** | AI Core & MLOps | Mistral-7B LLM fine-tuning, developing RAG logic (Retrieval-Augmented Generation), managing the vectorial database . |
+
+
 ## C4 Diagrams
 
 ### Context Diagram
