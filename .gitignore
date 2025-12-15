@@ -1,3 +1,4 @@
+**/__pycache__/
 ft-env
 ai-core-fastapi/finetuning-data
 ai-core-fastapi/model
