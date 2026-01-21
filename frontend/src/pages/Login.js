@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Login() {
@@ -7,6 +8,7 @@ function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { login } = useAuth();
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -14,9 +16,10 @@ function Login() {
         setLoading(true);
 
         try {
-            // login function updates global auth state
+            // login updates global auth state
             await login(email, password);
-            // app.js will automatically redirect to dashboard when isAuthenticated becomes true
+            // navigate to dashboard after successful login
+            navigate('/', { replace: true });
         } catch (err) {
             // display error message from backend
             setError(err.response?.data?.error || 'Login failed. Please try again.');

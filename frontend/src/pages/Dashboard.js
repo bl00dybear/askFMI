@@ -1,12 +1,44 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import ChatArea from '../components/ChatArea';
+import chatService from '../services/chatService';
 
 function Dashboard() {
+    const [conversations, setConversations] = useState([]);
+    const [currentConversationId, setCurrentConversationId] = useState(null);
+
+    // load conversation history on mount
+    useEffect(() => {
+        loadConversations();
+    }, []);
+
+    const loadConversations = async () => {
+        try {
+            const data = await chatService.getChatHistory();
+            setConversations(data.conversations || []);
+        } catch (err) {
+            console.error('Failed to load conversations:', err);
+        }
+    };
+
+    // callback when new conversation is created from chat
+    const handleConversationCreated = (conversationId) => {
+        setCurrentConversationId(conversationId);
+        // reload sidebar to show new conversation
+        loadConversations();
+    };
+
     return (
         <div className="dashboard">
-            <Sidebar />
-            <ChatArea />
+            <Sidebar
+                conversations={conversations}
+                currentConversationId={currentConversationId}
+                onConversationSelect={setCurrentConversationId}
+            />
+            <ChatArea
+                conversationId={currentConversationId}
+                onConversationCreated={handleConversationCreated}
+            />
         </div>
     );
 }

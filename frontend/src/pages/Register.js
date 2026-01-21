@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Register() {
@@ -9,6 +10,7 @@ function Register() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { register } = useAuth();
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -25,7 +27,8 @@ function Register() {
         try {
             // create account and auto-login by updating global state
             await register(name, email, password, confirmPassword);
-            // app.js will automatically redirect to dashboard
+            // navigate to dashboard after successful registration
+            navigate('/', { replace: true });
         } catch (err) {
             // backend may return detailed validation errors or simple error message
             setError(err.response?.data?.error || err.response?.data?.message || 'Registration failed. Please try again.');

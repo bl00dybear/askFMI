@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-function Sidebar() {
+function Sidebar({ conversations, currentConversationId, onConversationSelect }) {
     const { user, logout } = useAuth();
     const [showProfile, setShowProfile] = useState(false);
 
@@ -9,17 +9,39 @@ function Sidebar() {
         logout();
     };
 
+    const handleNewChat = () => {
+        // reset to new conversation
+        onConversationSelect(null);
+    };
+
+    const handleConversationClick = (conversationId) => {
+        onConversationSelect(conversationId);
+    };
+
     return (
         <div className="sidebar">
             <div className="sidebar-header">
                 <h2>askFMI</h2>
-                <button className="new-chat-btn">+ New chat</button>
+                <button className="new-chat-btn" onClick={handleNewChat}>
+                    + New chat
+                </button>
             </div>
 
             <div className="sidebar-content">
                 <div className="chat-history">
-                    {/* placeholder for chat history - will be populated from backend */}
-                    <p className="empty-state">No conversations yet</p>
+                    {conversations.length === 0 ? (
+                        <p className="empty-state">No conversations yet</p>
+                    ) : (
+                        conversations.map((conv) => (
+                            <div
+                                key={conv.id}
+                                className={`conversation-item ${conv.id === currentConversationId ? 'active' : ''}`}
+                                onClick={() => handleConversationClick(conv.id)}
+                            >
+                                <div className="conversation-title">{conv.title}</div>
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
 
