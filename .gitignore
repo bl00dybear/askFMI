@@ -91,3 +91,7 @@ yarn-error.log
 frontend/node_modules/
 frontend/build/
 frontend/dist/
+
+venv/
+db.py
+db.sh
