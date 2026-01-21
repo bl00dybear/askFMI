@@ -61,18 +61,20 @@ public class ChatService {
             conversation = conversationRepository.save(conversation);
         }
 
-        // save user message to database
+        // create and save user message
         Message userMessage = new Message(conversation, Role.USER, query);
-        userMessage = messageRepository.save(userMessage);
+        conversation.addMessage(userMessage);  // this updates conversation.updatedAt
+        messageRepository.save(userMessage);
 
         // call ai api to get response
         String aiAnswer = aiService.query(query);
 
-        // save assistant response to database
+        // create and save assistant response
         Message assistantMessage = new Message(conversation, Role.ASSISTANT, aiAnswer);
-        assistantMessage = messageRepository.save(assistantMessage);
+        conversation.addMessage(assistantMessage);  // this updates conversation.updatedAt
+        messageRepository.save(assistantMessage);
 
-        // update conversation timestamp
+        // save conversation with updated timestamp
         conversation = conversationRepository.save(conversation);
 
         return new QueryResponse(

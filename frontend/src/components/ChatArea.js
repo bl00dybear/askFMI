@@ -1,12 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import aiService from '../services/aiService';
+import chatService from '../services/chatService';
 import LoadingAnimation from './LoadingAnimation';
 
-function ChatArea({ conversationId, onConversationCreated }) {
+function ChatArea({ conversationId, onConversationCreated, onMessageSent }) {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [loadingHistory, setLoadingHistory] = useState(false);
+
+    // ref for auto-scrolling to bottom
+    const messagesEndRef = useRef(null);
+
+    // scroll to bottom of messages
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // auto-scroll when messages change
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, loading]);
+
+    // load conversation messages when conversationId changes
+    useEffect(() => {
+        if (conversationId) {
+            loadConversationMessages(conversationId);
+        } else {
+            // reset messages when starting new conversation
+            setMessages([]);
+        }
+    }, [conversationId]);
+
+    const loadConversationMessages = async (convId) => {
+        setLoadingHistory(true);
+        try {
+            const messagesData = await chatService.getConversationMessages(convId);
+            // transform backend format to ui format
+            const formattedMessages = messagesData.map(msg => ({
+                role: msg.role,
+                content: msg.content
+            }));
+            setMessages(formattedMessages);
+        } catch (err) {
+            console.error('Failed to load conversation messages:', err);
+            setError('Failed to load conversation history.');
+        } finally {
+            setLoadingHistory(false);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -40,6 +83,11 @@ function ChatArea({ conversationId, onConversationCreated }) {
                 { role: 'ASSISTANT', content: response.answer },
             ]);
 
+            // notify parent that a message was sent (for sidebar re-sort)
+            if (onMessageSent) {
+                onMessageSent();
+            }
+
         } catch (err) {
             console.error('Error sending query:', err);
             setError(err.response?.data?.error || 'Failed to get response. Please try again.');
@@ -54,7 +102,10 @@ function ChatArea({ conversationId, onConversationCreated }) {
     return (
         <div className="chat-area">
             <div className="chat-messages">
-                {messages.length === 0 && !loading ? (
+                {loadingHistory ? (
+                    // show loading while fetching conversation history
+                    <div className="loading">Loading conversation...</div>
+                ) : messages.length === 0 && !loading ? (
                     // welcome screen shown when no messages exist
                     <div className="welcome-screen">
                         <h1>askFMI</h1>
@@ -71,6 +122,9 @@ function ChatArea({ conversationId, onConversationCreated }) {
 
                         {/* loading animation while waiting for ai */}
                         {loading && <LoadingAnimation />}
+
+                        {/* invisible element at bottom for auto-scroll */}
+                        <div ref={messagesEndRef} />
                     </>
                 )}
 
@@ -90,9 +144,9 @@ function ChatArea({ conversationId, onConversationCreated }) {
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="Message askFMI..."
                         className="chat-input"
-                        disabled={loading}
+                        disabled={loading || loadingHistory}
                     />
-                    <button type="submit" className="send-btn" disabled={loading || !input.trim()}>
+                    <button type="submit" className="send-btn" disabled={loading || loadingHistory || !input.trim()}>
                         {loading ? 'Sending...' : 'Send'}
                     </button>
                 </form>

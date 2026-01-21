@@ -28,6 +28,12 @@ function Dashboard() {
         loadConversations();
     };
 
+    // callback after any message is sent (new or existing conversation)
+    // this ensures sidebar re-sorts to show most recent conversation on top
+    const handleMessageSent = () => {
+        loadConversations();
+    };
+
     return (
         <div className="dashboard">
             <Sidebar
@@ -38,6 +44,7 @@ function Dashboard() {
             <ChatArea
                 conversationId={currentConversationId}
                 onConversationCreated={handleConversationCreated}
+                onMessageSent={handleMessageSent}
             />
         </div>
     );
