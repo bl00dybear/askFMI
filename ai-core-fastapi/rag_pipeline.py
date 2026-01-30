@@ -16,6 +16,7 @@ warnings.filterwarnings("ignore")
 MODEL_DIR = "/home/ASUS/Nemira-LLM/model/romistral_model"
 DATA_FOLDER = "./data_facultate" 
 DB_PATH = "./chroma_db_parent"
+TOP_K_DOCUMENTS = 5  # Numărul de documente relevante de folosit
 QUANTIZATION = "4bit"
 DEVICE_EMBEDDINGS = "cuda" 
 
@@ -72,6 +73,7 @@ def get_retriever():
         docstore=store,
         child_splitter=child_splitter,
         parent_splitter=parent_splitter,
+        search_kwargs={"k": TOP_K_DOCUMENTS}
     )
     return retriever
 
@@ -126,25 +128,38 @@ def query_rag(query, retriever, pipe):
 
     relevant_docs = retriever.invoke(query)
     
-    best_doc = relevant_docs[0] if relevant_docs else None
-    
-    if not best_doc:
+    if not relevant_docs:
         print("Nu am găsit context relevant.")
         return "Nu am găsit informații relevante în documentele mele despre acest subiect."
-        
-    print(f"[DEBUG] Sursă identificată: {best_doc.metadata.get('source', 'Unknown')}")
     
-    context_text = best_doc.page_content
+    # Folosim TOP_K_DOCUMENTS documente (sau mai puține dacă nu există)
+    top_docs = relevant_docs[:TOP_K_DOCUMENTS]
+    
+    # Construim contextul combinat și lista de surse
+    context_parts = []
+    sources = []
+    
+    for i, doc in enumerate(top_docs, 1):
+        source = doc.metadata.get('source', 'Unknown')
+        sources.append(source)
+        context_parts.append(f"[Sursa {i}: {source}]\n{doc.page_content}")
+    
+    print(f"[DEBUG] Surse identificate ({len(top_docs)}): {', '.join(sources)}")
+    
+    combined_context = "\n\n---\n\n".join(context_parts)
+    sources_text = ", ".join([f"Sursa {i+1}: {s}" for i, s in enumerate(sources)])
     
     prompt = f"""[INST] Ești un asistent universitar din cadrul Facultatii de Matematica si Informatica (FMI).
-Folosește URMĂTORUL CONTEXT (care provine din fișierul {best_doc.metadata.get('source')}) pentru a răspunde la întrebare.
+Folosește URMĂTOARELE CONTEXTE din mai multe surse pentru a răspunde complet la întrebare.
+
+SURSE: {sources_text}
 
 CONTEXT:
-{context_text}
+{combined_context}
 
 ÎNTREBARE: {query}
 
-Răspuns în română: [/INST]"""
+Răspuns în română (sintetizează informațiile din toate sursele): [/INST]"""
 
     output = pipe(prompt)
     generated_text = output[0]['generated_text']

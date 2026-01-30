@@ -2,7 +2,7 @@ import os
 import re
 
 INPUT_FILE = "../context_fmi.txt"
-OUTPUT_FOLDER = "./ai-core-fastapi/data_facultate"
+OUTPUT_FOLDER = "./data_facultate"
 
 def clean_filename(text):
     clean = re.sub(r'[\\/*?:"<>|#]', "", text)
