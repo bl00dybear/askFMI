@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # AI Core Service (FastAPI + LLM)
+  ai-core:
+    build:
+      context: ./ai-core-fastapi
+      dockerfile: Dockerfile
+    container_name: askfmi_ai_core
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount shared data folder to access crawler output
+      - shared_data:/app/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+
+  # Crawler Service (Scrapy)
+  crawler:
+    build:
+      context: ./crawler
+      dockerfile: Dockerfile
+    container_name: askfmi_crawler
+    volumes:
+      # Mount shared data folder to write output
+      - shared_data:/app/crawler/max-data
+    # No ports exposed needed, it just writes to disk
+
+volumes:
+  shared_data:
