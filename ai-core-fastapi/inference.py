@@ -7,8 +7,8 @@ def load_bitsandbytes_config(mode: str):
         return None
     try:
         from transformers import BitsAndBytesConfig
-    except Exception:
-        print("[WARN] bitsandbytes/transformers quantization not available. Falling back to FP16.", file=sys.stderr)
+    except Exception as e:
+        print(f"[WARN] bitsandbytes/transformers quantization not available. Error: {e}", file=sys.stderr)
         return None
     if mode == "8bit":
         return BitsAndBytesConfig(load_in_8bit=True)
@@ -37,6 +37,11 @@ def load_model_and_tokenizer(model_dir: str, quant: str):
 
     model = AutoModelForCausalLM.from_pretrained(model_dir, low_cpu_mem_usage=True, **kwargs)
     model.eval()
+
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
+    
     return tok, model
 
 def build_inputs(tokenizer, question: str):
@@ -79,8 +84,8 @@ def generate_answer(model, tokenizer, question: str, max_new_tokens=256, do_samp
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model-dir", type=str, default="./model/merged_model", help="Folderul modelului salvat (merged_model)")
-    ap.add_argument("--quantization", type=str, choices=["none", "8bit", "4bit"], default="8bit")
+    ap.add_argument("--model-dir", type=str, default="../../Nemira-LLM/model/romistral_model", help="Folderul modelului salvat (merged_model)")
+    ap.add_argument("--quantization", type=str, choices=["none", "8bit", "4bit"], default="4bit")
     ap.add_argument("--question", type=str, default=None, help="Întrebarea direct din CLI; dacă lipsește, intră în modul interactiv")
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--sample", action="store_true", help="Activează sampling (temperature/top-p)")
@@ -97,6 +102,8 @@ def main():
         return
 
     print("Inferență interactivă. Tastează 'exit' pentru a ieși.\n")
+    print(model.dtype)
+    print(model)
     while True:
         try:
             q = input(">> ").strip()

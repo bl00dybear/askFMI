@@ -13,7 +13,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 warnings.filterwarnings("ignore")
 
-MODEL_DIR = "/home/ASUS/Nemira-LLM/model/romistral_model"
+MODEL_DIR = "/app/model"
 DATA_FOLDER = "./data_facultate" 
 DB_PATH = "./chroma_db_parent"
 TOP_K_DOCUMENTS = 5  # Numărul de documente relevante de folosit
@@ -22,6 +22,7 @@ DEVICE_EMBEDDINGS = "cuda"
 
 def get_bnb_config():
     if QUANTIZATION == "4bit":
+        print("Using 4-bit quantization")
         return BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16,

@@ -2,7 +2,7 @@ from fastapi import FastAPI, Body
 from pydantic import BaseModel
 from rag_pipeline import init_rag, query_rag
 import uvicorn
-
+import torch
 app = FastAPI()
 
 retriever = None
@@ -15,6 +15,9 @@ class QueryRequest(BaseModel):
 def startup():
     global retriever, pipe
     retriever, pipe = init_rag()
+    import gc
+    gc.collect()
+    torch.cuda.empty_cache()
 
 @app.post("/query")
 def query_endpoint(payload: QueryRequest):
