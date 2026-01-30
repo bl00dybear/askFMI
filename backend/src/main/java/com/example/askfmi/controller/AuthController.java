@@ -27,11 +27,12 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
-            // Validate input
+            // validate input data before processing - checks email format, password strength, etc
             ValidationUtil.ValidationResult validation = validationUtil.validateRegistration(
                 request.getName(), request.getEmail(), request.getPassword(), request.getConfirmPassword());
             
             if (!validation.isValid()) {
+                // return all validation errors to frontend for display
                 Map<String, Object> errorResponse = new HashMap<>();
                 errorResponse.put("error", "Validation failed");
                 errorResponse.put("message", validation.getErrorsAsString());
@@ -39,19 +40,21 @@ public class AuthController {
                 return ResponseEntity.badRequest().body(errorResponse);
             }
 
+            // create user, hash password, generate jwt token
             AuthResponse response = userService.register(request);
             return ResponseEntity.ok(response);
         } catch (IllegalArgumentException e) {
-            // Handle password mismatch
+            // password mismatch or invalid input from service layer
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", e.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
         } catch (DataIntegrityViolationException e) {
-            // Handle duplicate email
+            // database constraint violation - usually duplicate email (unique constraint)
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", "This email is already in use");
             return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
         } catch (Exception e) {
+            // catch-all for unexpected errors
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", "Registration failed: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
@@ -61,11 +64,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         try {
-            // Validate input
+            // validate email and password fields are not empty
             ValidationUtil.ValidationResult validation = validationUtil.validateLogin(
                 request.getEmail(), request.getPassword());
             
             if (!validation.isValid()) {
+                // return field-level errors to frontend
                 Map<String, Object> errorResponse = new HashMap<>();
                 errorResponse.put("error", "Validation failed");
                 errorResponse.put("message", validation.getErrorsAsString());
@@ -73,9 +77,11 @@ public class AuthController {
                 return ResponseEntity.badRequest().body(errorResponse);
             }
 
+            // verify credentials with spring security and generate jwt token
             AuthResponse response = userService.login(request);
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
+            // invalid credentials or user not found - return 401 unauthorized
             Map<String, String> errorResponse = new HashMap<>();
             errorResponse.put("error", e.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
