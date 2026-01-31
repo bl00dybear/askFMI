@@ -5,6 +5,9 @@ import uvicorn
 import torch
 app = FastAPI()
 
+from threading import Lock
+rag_lock = Lock()
+
 retriever = None
 pipe = None
 
@@ -21,11 +24,12 @@ def startup():
 
 @app.post("/query")
 def query_endpoint(payload: QueryRequest):
-    if not retriever or not pipe:
-        return {"answer": "Serverul nu este inițializat corect."}
-    
-    raspuns = query_rag(payload.query, retriever, pipe)
-    return {"answer": raspuns}
+    with rag_lock:
+        if not retriever or not pipe:
+            return {"answer": "Serverul nu este inițializat corect."}
+        
+        raspuns = query_rag(payload.query, retriever, pipe)
+        return {"answer": raspuns}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
