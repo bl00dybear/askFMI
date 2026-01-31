@@ -19,16 +19,18 @@ WORKDIR /app
 
 COPY requirements.txt .
 
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+
 # Install PyTorch for CUDA 12.1
-RUN pip install --no-cache-dir \
+RUN uv pip install --system --no-cache \
     torch==2.5.1 \
     torchvision==0.20.1 \
     torchaudio==2.5.1 \
     --index-url https://download.pytorch.org/whl/cu121
 
 # Install other dependencies
-RUN pip install uv
-RUN uv pip install --system --no-cache-dir -r requirements.txt
+RUN uv pip install --system --no-cache -r requirements.txt
 
 
 COPY . .
