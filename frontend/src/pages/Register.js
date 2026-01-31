@@ -45,8 +45,9 @@ function Register() {
                     {error && <div className="error-message">{error}</div>}
 
                     <div className="form-group">
-                        <label>Name</label>
+                        <label htmlFor="name">Name</label>
                         <input
+                            id="name"
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -56,8 +57,9 @@ function Register() {
                     </div>
 
                     <div className="form-group">
-                        <label>Email</label>
+                        <label htmlFor="email">Email</label>
                         <input
+                            id="email"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
@@ -67,8 +69,9 @@ function Register() {
                     </div>
 
                     <div className="form-group">
-                        <label>Password</label>
+                        <label htmlFor="password">Password</label>
                         <input
+                            id="password"
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -78,8 +81,9 @@ function Register() {
                     </div>
 
                     <div className="form-group">
-                        <label>Confirm Password</label>
+                        <label htmlFor="confirmPassword">Confirm Password</label>
                         <input
+                            id="confirmPassword"
                             type="password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
