@@ -39,7 +39,7 @@ jobs:
     
     - name: Upload test results
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: backend-test-results
         path: backend/build/reports/tests/test/
@@ -68,7 +68,7 @@ jobs:
     
     - name: Upload coverage
       if: always()
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: frontend-coverage
         path: frontend/coverage/
