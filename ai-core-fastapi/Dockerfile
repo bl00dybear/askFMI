@@ -28,7 +28,7 @@ RUN pip install --no-cache-dir \
 
 # Install other dependencies
 RUN pip install uv
-RUN uv pip install --no-cache-dir -r requirements.txt
+RUN uv pip install --system --no-cache-dir -r requirements.txt
 
 
 COPY . .
