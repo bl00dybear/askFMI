@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+// Use relative path so Nginx can proxy it. 
+// In dev (npm start), you might need a proxy in package.json.
+// In docker/prod, this goes to nginx -> backend.
+const API_BASE_URL = '/api';
 
 // create axios instance with base configuration
 const api = axios.create({
