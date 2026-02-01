@@ -8,11 +8,7 @@ on:
       - 'frontend/**'
       - 'docker-compose.prod.yml'
       - '.github/workflows/deploy.yml'
-    paths:
-      - 'backend/**'
-      - 'frontend/**'
-      - 'docker-compose.prod.yml'
-      - '.github/workflows/deploy.yml'
+
 
 jobs:
   test-backend:
