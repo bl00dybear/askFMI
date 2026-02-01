@@ -13,7 +13,7 @@ services:
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN}
     volumes:
-      - ai_data:/app/data
+      - /home/sebi/askfmi-gpu/data:/app/data_facultate
       - /home/sebi/askfmi-gpu/model:/app/model
       - ~/.cache/huggingface:/root/.cache/huggingface
     deploy:
@@ -27,6 +27,13 @@ services:
     ulimits:
       memlock: -1
       stack: 67108864
+
+  crawler:
+    image: ${DOCKER_USERNAME}/askfmi-crawler:latest
+    container_name: askfmi_crawler
+    restart: unless-stopped
+    volumes:
+      - /home/sebi/askfmi-gpu/data:/app/crawler/max-data
 
 volumes:
   ai_data:

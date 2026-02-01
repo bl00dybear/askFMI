@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'ai-core-fastapi/**'
+      - 'crawler/**'
       - '.github/workflows/deploy-gpu.yml'
   workflow_dispatch:
 
@@ -51,6 +52,14 @@ jobs:
           file: ./ai-core-fastapi/Dockerfile
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/askfmi-ai-core:latest
+
+      - name: Build and push Crawler
+        uses: docker/build-push-action@v5
+        with:
+          context: ./crawler
+          file: ./crawler/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/askfmi-crawler:latest
 
   deploy-gpu:
     needs: build-and-push-gpu
