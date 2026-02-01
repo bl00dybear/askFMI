@@ -12,10 +12,9 @@ services:
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=compute,utility
       - HUGGINGFACE_TOKEN=${HUGGINGFACE_TOKEN}
-      # If model path is needed, we can mount it or download it
     volumes:
       - ai_data:/app/data
-      # Map model cache to host to avoid re-downloading on every deploy
+      - /home/sebi/askfmi-gpu/model:/app/model
       - ~/.cache/huggingface:/root/.cache/huggingface
     deploy:
       resources:
